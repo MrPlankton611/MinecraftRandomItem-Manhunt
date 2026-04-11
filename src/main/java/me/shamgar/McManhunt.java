@@ -84,6 +84,9 @@ public class McManhunt extends JavaPlugin {
     // Track which pregenerated world folder names have been used this session so we avoid reusing them
     private final java.util.Set<String> usedPregenWorlds = ConcurrentHashMap.newKeySet();
 
+    // Track which players have received elytra in the current game (only one per player)
+    private final java.util.Set<UUID> elytraRecipients = ConcurrentHashMap.newKeySet();
+
     private static class ProtectedEntry {
         final UUID owner;
         final long expiryMs;
@@ -709,6 +712,22 @@ public class McManhunt extends JavaPlugin {
         for (UUID pid : new ArrayList<>(playerBoosts.keySet())) {
             clearPlayerBoost(pid);
         }
+        // Clear elytra recipients for new round
+        elytraRecipients.clear();
+    }
+
+    /**
+     * Check if a player has already received elytra in the current game.
+     */
+    public boolean hasReceivedElytra(UUID playerUUID) {
+        return elytraRecipients.contains(playerUUID);
+    }
+
+    /**
+     * Mark a player as having received elytra in the current game.
+     */
+    public void markElytraReceived(UUID playerUUID) {
+        elytraRecipients.add(playerUUID);
     }
 
     // Countdown control for actionbar timer

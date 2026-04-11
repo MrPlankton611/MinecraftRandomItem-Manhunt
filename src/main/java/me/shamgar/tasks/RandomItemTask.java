@@ -8,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -112,13 +113,22 @@ public class RandomItemTask extends BukkitRunnable {
             } else if (mat == Material.GOLDEN_APPLE) {
                 giveAmount = 16;
                 dropAmount = 16;
+            } else if (mat == Material.ELYTRA) {
+                // Only give elytra once per player per game
+                if (plugin.hasReceivedElytra(player.getUniqueId())) {
+                    player.sendMessage("§7§l[Random Item] §cYou already received an elytra this game!");
+                    continue; // Skip this drop for this player
+                }
+                giveAmount = 1;
+                dropAmount = 1;
+                plugin.markElytraReceived(player.getUniqueId());
             } else {
                 int maxStack = new ItemStack(mat).getMaxStackSize();
                 giveAmount = Math.max(1, maxStack);
                 dropAmount = Math.max(1, maxStack);
             }
 
-            // Build the item stack (apply potion effect if it's a potion type)
+            // Build the item stack (apply potion effect if it's a potion type, or set durability for elytra)
             ItemStack give = new ItemStack(mat, giveAmount);
             boolean isPotion = (mat == Material.POTION || mat == Material.SPLASH_POTION || mat == Material.LINGERING_POTION);
             PotionType chosenPotion = null;
@@ -127,6 +137,14 @@ public class RandomItemTask extends BukkitRunnable {
                 PotionMeta pm = (PotionMeta) give.getItemMeta();
                 pm.setBasePotionType(chosenPotion);
                 give.setItemMeta(pm);
+            } else if (mat == Material.ELYTRA) {
+                // Set elytra to half durability
+                ItemMeta meta = give.getItemMeta();
+                if (meta != null) {
+                    short maxDurability = mat.getMaxDurability();
+                    short halfDurability = (short) (maxDurability / 2);
+                    give.setDurability(halfDurability);
+                }
             }
 
             player.getInventory().addItem(give);
@@ -147,6 +165,11 @@ public class RandomItemTask extends BukkitRunnable {
                     PotionMeta dpm = (PotionMeta) dropStack.getItemMeta();
                     dpm.setBasePotionType(chosenPotion);
                     dropStack.setItemMeta(dpm);
+                } else if (mat == Material.ELYTRA) {
+                    // Set dropped elytra to half durability
+                    short maxDurability = mat.getMaxDurability();
+                    short halfDurability = (short) (maxDurability / 2);
+                    dropStack.setDurability(halfDurability);
                 }
 
                 Item dropped = player.getWorld().dropItemNaturally(dropLoc, dropStack);
