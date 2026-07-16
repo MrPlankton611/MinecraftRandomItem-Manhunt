@@ -28,6 +28,11 @@ commands:
   boostitem:
     description: Boost an item's probability by 5%
     usage: /boostitem <MATERIAL>
+  giveitem:
+    description: Give yourself any item from the allowed items list (testing only)
+    usage: /giveitem <MATERIAL>
+    permission: mcmanhunt.admin
+    permission-message: "§cYou must be an operator to use this command."
 
 permissions:
   mcmanhunt.admin:

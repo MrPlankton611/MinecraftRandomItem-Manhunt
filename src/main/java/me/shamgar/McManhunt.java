@@ -115,6 +115,9 @@ public class McManhunt extends JavaPlugin {
         lobbyManager = new LobbyManager(this);
         Bukkit.getPluginManager().registerEvents(lobbyManager, this);
 
+        // Register crafting listener for spear and mace enchantments
+        Bukkit.getPluginManager().registerEvents(new CraftingListener(this), this);
+
         // Build lobby after a short delay so the world is fully loaded
         Bukkit.getScheduler().runTaskLater(this, () -> {
             lobbyManager.buildLobby();
@@ -133,6 +136,7 @@ public class McManhunt extends JavaPlugin {
         getCommand("mhdebug").setExecutor(new DebugCommand());
         getCommand("track").setExecutor(new TrackCommand(this));
         getCommand("boostitem").setExecutor(new me.shamgar.commands.BoostItemCommand(this));
+        getCommand("giveitem").setExecutor(new me.shamgar.commands.GiveItemCommand(this));
 
         // Start the player tracker task (updates compass + bossbar every second)
         playerTrackerTask = new PlayerTrackerTask(this);
@@ -278,7 +282,11 @@ public class McManhunt extends JavaPlugin {
         return playerTrackerTask;
     }
 
-    // Materials that are NOT safe to stand on
+    public Random getRandom() {
+        return random;
+    }
+
+    // ...existing code...
     private static final Set<Material> UNSAFE_GROUND = Set.of(
             Material.LAVA, Material.WATER, Material.MAGMA_BLOCK,
             Material.FIRE, Material.SOUL_FIRE, Material.CAMPFIRE,
