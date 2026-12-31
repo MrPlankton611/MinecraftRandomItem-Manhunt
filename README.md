@@ -21,7 +21,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - If your inventory is full, the item lands at your feet.
 - Dropped items are **owner-protected** — other players can never pick up your items.
 - Every item is equally likely, except for the one you boosted.
-- **Rolls are animated**: items scroll across the screen below your crosshair, slow down and stop on yours.
+- **Rolls are animated**: items scroll by at the top of your screen at 120 frames per second, slow down and stop on yours.
 - **Every kind of item has its own sound**, richer for better items, and the **effects match the rarity** (common, uncommon, rare, epic, legendary). Armor, weapons and tools have their own effects in the color of their material. A **mace** or an **elytra** gets a huge one that the whole server sees, and a mace also starts music for everyone.
 - **Gear comes enchanted**: every weapon, tool and armor piece rolls 1–3 random enchantments that fit it.
 - **Spears always have Lunge III** and maces always have Wind Burst I, on top of the random ones. Crafted spears and maces get them too.
@@ -96,9 +96,13 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - Your boosted item is **10 times as likely** in your own rolls. It doesn't affect other players.
 - You have **one boost**. Choosing another item moves it there. Boosts are cleared after each round.
 
+### 📦 Resource Pack
+- Players are offered a small resource pack when they join, sent through the normal Minecraft port, so no extra port is needed. It makes the item rolls bigger and smoother, and it has the mace music if there is any.
+- It's optional: without it the rolls are a bit smaller, and a music disc plays instead of the song.
+- **Slow computers**: the effects respect the *Particles* video setting. *Decreased* gets a third of them, *Minimal* none.
+
 ### 🎵 Mace Music (optional)
-- Put a song you have the rights to at `plugins/McManhuntPlus/mace_music.ogg` (Ogg Vorbis). Players are offered it as a small resource pack when they join, sent through the normal Minecraft port, so no extra port is needed.
-- Without the file, or for players who decline the pack, a built-in music disc plays.
+- Put a song you have the rights to at `plugins/McManhuntPlus/mace_music.ogg` (Ogg Vorbis). It becomes part of the resource pack. Without the file a built-in music disc plays.
 - The music credit shown in game is *Chaos Construct* © Azali, used with permission. The song itself is **not** part of this repository. If you use another song, change the credit in `MaceMusic.java`.
 
 ### 🍖 Hunger System
@@ -142,10 +146,12 @@ src/main/
 │   ├── LobbyParkour.java           # Parkour course around the island
 │   ├── ItemRoll.java               # Scrolling item animation
 │   ├── ItemSprites.java            # Icons for the animation
+│   ├── RollFont.java               # Font for the animation, part of the resource pack
+│   ├── ServerPack.java             # Builds the resource pack and sends it to players
 │   ├── Rarity.java                 # Rarity of every item
 │   ├── RevealEffects.java          # Effects when an item is handed out
 │   ├── ItemSounds.java             # Sounds for every kind of item
-│   ├── MaceMusic.java              # Mace music and its resource pack
+│   ├── MaceMusic.java              # Mace music
 │   ├── menu/                       # Boost, tracking and admin menus, lobby hotbar items
 │   ├── EnchantmentUtil.java        # Random and guaranteed enchantments
 │   ├── CraftingListener.java       # Enchantments on crafted spears and maces
