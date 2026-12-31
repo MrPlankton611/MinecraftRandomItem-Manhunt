@@ -2,6 +2,8 @@ package me.shamgar.tasks;
 
 import me.shamgar.McManhunt;
 import me.shamgar.EnchantmentUtil;
+import me.shamgar.ItemRoll;
+import me.shamgar.RevealEffects;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -13,7 +15,6 @@ import org.bukkit.potion.PotionType;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 
 public class RandomItemTask extends BukkitRunnable {
@@ -69,21 +70,6 @@ public class RandomItemTask extends BukkitRunnable {
         this.plugin = plugin;
     }
 
-    private Material weightedPick() {
-        Map<Material, Double> weights = plugin.getItemWeights();
-        double total = 0.0;
-        for (double w : weights.values()) total += w;
-        if (total <= 0) return null;
-        double r = plugin.getRandom().nextDouble() * total;
-        double acc = 0.0;
-        for (Map.Entry<Material, Double> ent : weights.entrySet()) {
-            acc += ent.getValue();
-            if (r <= acc) return ent.getKey();
-        }
-        // fallback
-        return weights.keySet().iterator().next();
-    }
-
     @Override
     public void run() {
         List<Material> items = plugin.getAllowedItems();
@@ -99,20 +85,8 @@ public class RandomItemTask extends BukkitRunnable {
             // Skip spectators/dead players
             if (player.getGameMode() != GameMode.SURVIVAL) continue;
 
-            // Select random material using weights
-            Material mat = weightedPick();
-            if (mat == null) continue;
-
-            // Only give elytra once per player per game
-            if (mat == Material.ELYTRA) {
-                if (plugin.hasReceivedElytra(player.getUniqueId())) {
-                    player.sendMessage("§7§l[Random Item] §cYou already received an elytra this game!");
-                    continue; // Skip this drop for this player
-                }
-                plugin.markElytraReceived(player.getUniqueId());
-            }
-
-            giveDrop(plugin, player, mat);
+            Material mat = plugin.rollItem(player);
+            if (mat != null) roll(plugin, player, mat);
 
             // Ensure hunger full + low saturation so regen is slow
             player.setFoodLevel(20);
@@ -124,8 +98,24 @@ public class RandomItemTask extends BukkitRunnable {
     }
 
     /**
+     * Shows the scrolling items, then gives the player the item with the effects for its rarity.
+     * Players who are fighting or in trouble get their item right away and without a show.
+     */
+    public static void roll(McManhunt plugin, Player player, Material mat) {
+        // 4 seconds, shorter for quick timers and skipped for very quick ones
+        int ticks = (int) Math.min(80L, plugin.getItemIntervalTicks() / 2);
+        if (ticks < 40 || player.getGameMode() != GameMode.SURVIVAL || plugin.getCombatTracker().isBusy(player)) ticks = 0;
+        ItemRoll.start(plugin, player, mat, ticks, () -> {
+            if (mat == Material.ELYTRA) plugin.markElytraReceived(player.getUniqueId());
+            giveDrop(plugin, player, mat);
+            RevealEffects.play(plugin, player, mat);
+        });
+    }
+
+    /**
      * Gives one player a drop of the material and tells them about it.
-     * Stackable items: 3 stacks, one in the inventory and two on the ground around the player.
+     * Stackable items: 3 stacks, one in the inventory and two on the ground around the player (all in the
+     * inventory if the player is in danger).
      * Unstackable items: exactly 1. Any kind of potion: 2 splash potions with the same random effect.
      */
     public static void giveDrop(McManhunt plugin, Player player, Material mat) {
@@ -160,8 +150,12 @@ public class RandomItemTask extends BukkitRunnable {
         giveToInventory(plugin, player, stack);
         if (isPotion) giveToInventory(plugin, player, stack);
 
-        // The other two stacks land around the player
-        if (stackable) {
+        if (stackable && plugin.getCombatTracker().isInDanger(player)) {
+            // Someone who is falling, flying or burning would never get them back from the ground
+            giveToInventory(plugin, player, stack);
+            giveToInventory(plugin, player, stack);
+        } else if (stackable) {
+            // The other two stacks land around the player
             for (int i = 0; i < 2; i++) {
                 double ox = (random.nextDouble() - 0.5) * 4.0;
                 double oz = (random.nextDouble() - 0.5) * 4.0;

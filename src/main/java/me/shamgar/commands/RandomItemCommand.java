@@ -2,6 +2,7 @@ package me.shamgar.commands;
 
 import me.shamgar.ArenaManager;
 import me.shamgar.McManhunt;
+import me.shamgar.menu.TrackMenu;
 import me.shamgar.tasks.RandomItemTask;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
@@ -38,6 +39,7 @@ public class RandomItemCommand implements CommandExecutor {
             task.cancel();
             task = new RandomItemTask(plugin);
             task.runTaskTimer(plugin, plugin.getItemIntervalTicks(), plugin.getItemIntervalTicks());
+            plugin.startCountdown((int) (plugin.getItemIntervalTicks() / 20));
         }
     }
 
@@ -149,6 +151,7 @@ public class RandomItemCommand implements CommandExecutor {
                 player.setSaturation(0f); // full hunger, no saturation = slow regen
                 player.getInventory().clear();
                 player.getEnderChest().clear();
+                player.getInventory().addItem(TrackMenu.compass());
                 player.showTitle(Title.title(Component.text("§a§lGO!"), Component.text("§7Random items every §b" + (plugin.getItemIntervalTicks() / 20) + "s"), Title.Times.times(Duration.ofMillis(0), Duration.ofMillis(40*50), Duration.ofMillis(20*50))));
                 player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.5f, 1.5f);
             }
@@ -162,13 +165,14 @@ public class RandomItemCommand implements CommandExecutor {
             // The world was locked to daytime when it was created
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text("§e☀ Time locked to daytime."));
 
-            // Border starts at 1500x1500, shrinks smoothly to 500x500, then drifts around
+            // Border starts at 1500x1500, shrinks step by step to 100x100, then drifts around
             plugin.getBorderController().start(world, safeSpawn.getX(), safeSpawn.getZ());
 
             // Start the random item task
             task = new RandomItemTask(plugin);
             long interval = plugin.getItemIntervalTicks();
             task.runTaskTimer(plugin, interval, interval);
+            plugin.startCountdown((int) (interval / 20));
             running = true;
             String started = "§a§l✦ Random items started! ✦ §7(every " + (interval / 20) + "s)";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(started));

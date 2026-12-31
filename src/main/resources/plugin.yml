@@ -4,7 +4,8 @@ main: me.shamgar.McManhunt
 api-version: '26.4'
 commands:
   manhunt:
-    description: Start the custom McManhunt mode
+    description: Open the admin menu (start, stop and item timer)
+    usage: /manhunt
     permission: mcmanhunt.admin
     permission-message: "§cYou must be an operator to use this command."
   randomitem:
@@ -24,10 +25,10 @@ commands:
     permission-message: "§cYou must be an operator to use this command."
   track:
     description: Track a player with compass + bossbar
-    usage: /track <player|stop>
+    usage: /track [player|stop]
   boostitem:
-    description: Boost an item's probability by 5%
-    usage: /boostitem <MATERIAL>
+    description: Open the boost menu, or boost an item directly
+    usage: /boostitem [MATERIAL]
   giveitem:
     description: Give yourself any item from the allowed items list (testing only)
     usage: /giveitem <MATERIAL>

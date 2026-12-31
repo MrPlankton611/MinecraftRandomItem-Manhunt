@@ -1,10 +1,15 @@
 package me.shamgar;
 
 import me.shamgar.commands.DebugCommand;
+import me.shamgar.commands.ManhuntCommand;
 import me.shamgar.commands.RandomItemCommand;
 import me.shamgar.commands.RandomItemTimerCommand;
 import me.shamgar.commands.TrackCommand;
+import me.shamgar.menu.LobbyItems;
+import me.shamgar.menu.MenuListener;
+import me.shamgar.menu.TrackMenu;
 import me.shamgar.tasks.PlayerTrackerTask;
+import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -13,11 +18,13 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Score;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 
@@ -43,10 +50,8 @@ public class McManhunt extends JavaPlugin {
     private PlayerTrackerTask playerTrackerTask;
     private NamespacedKey ownerKey;
 
-    // Weights for items used for weighted random selection
-    private final Map<Material, Double> itemWeights = new ConcurrentHashMap<>();
-    // Number of active boosts applied to each material (so multiple players boosting same item stacks correctly)
-    private final Map<Material, Integer> boostCounts = new ConcurrentHashMap<>();
+    // How many times as likely a boosted item is
+    public static final int BOOST_FACTOR = 10;
 
     // Countdown / timer for next drop (seconds)
     private final AtomicInteger nextDropSeconds = new AtomicInteger(0);
@@ -57,6 +62,9 @@ public class McManhunt extends JavaPlugin {
 
     // Scoreboard updater task
     private BukkitTask scoreboardTask;
+    private LobbyItems lobbyItems;
+    private MaceMusic maceMusic;
+    private CombatTracker combatTracker;
     private final BorderController borderController = new BorderController(this);
 
     // Protected item tracking: itemEntityUUID -> ProtectedEntry
@@ -107,6 +115,21 @@ public class McManhunt extends JavaPlugin {
         // Register crafting listener for spear and mace enchantments
         Bukkit.getPluginManager().registerEvents(new CraftingListener(this), this);
 
+        // Menus, the compass that opens one, and the items in the lobby hotbar
+        Bukkit.getPluginManager().registerEvents(new MenuListener(), this);
+        Bukkit.getPluginManager().registerEvents(new TrackMenu.CompassListener(this), this);
+        lobbyItems = new LobbyItems(this);
+        Bukkit.getPluginManager().registerEvents(lobbyItems, this);
+
+        // Keeps item animations away from players who are fighting or in trouble
+        combatTracker = new CombatTracker();
+        Bukkit.getPluginManager().registerEvents(combatTracker, this);
+
+        // Music for when someone gets a mace
+        maceMusic = new MaceMusic(this);
+        Bukkit.getPluginManager().registerEvents(maceMusic, this);
+        maceMusic.enable();
+
         // Build lobby after a short delay so the world is fully loaded
         Bukkit.getScheduler().runTaskLater(this, () -> {
             lobbyManager.buildLobby();
@@ -115,6 +138,7 @@ public class McManhunt extends JavaPlugin {
                 if (lobbyManager.getLobbySpawn() != null) {
                     player.teleport(lobbyManager.getLobbySpawn());
                     player.setGameMode(org.bukkit.GameMode.ADVENTURE);
+                    lobbyItems.give(player);
                 }
             }
             arenaManager.prepareNext();
@@ -123,6 +147,7 @@ public class McManhunt extends JavaPlugin {
         randomItemCmd = new RandomItemCommand(this);
         getCommand("randomitem").setExecutor(randomItemCmd);
         getCommand("randomitemtimer").setExecutor(new RandomItemTimerCommand(this, randomItemCmd));
+        getCommand("manhunt").setExecutor(new ManhuntCommand(this));
         getCommand("mhdebug").setExecutor(new DebugCommand());
         getCommand("track").setExecutor(new TrackCommand(this));
         getCommand("boostitem").setExecutor(new me.shamgar.commands.BoostItemCommand(this));
@@ -131,12 +156,6 @@ public class McManhunt extends JavaPlugin {
         // Start the player tracker task (updates compass + bossbar every second)
         playerTrackerTask = new PlayerTrackerTask(this);
         playerTrackerTask.runTaskTimer(this, 0L, 20L); // every 1 second
-
-        // initialize weights (default 1.0 per allowed item)
-        for (Material m : allowedItems) {
-            itemWeights.put(m, 1.0);
-            boostCounts.put(m, 0);
-        }
 
         // Start a lightweight hunger enforcer which keeps survival players' food full and saturation at 0 always
         // (no longer tied to game running state)
@@ -171,6 +190,13 @@ public class McManhunt extends JavaPlugin {
                 entries.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
 
                 int shown = 0;
+                double ceiling = borderController.getCeiling();
+                if (ceiling != Double.MAX_VALUE) {
+                    Score height = obj.getScore("§cMax height: §fY " + (int) Math.floor(ceiling));
+                    height.setScore(Integer.MAX_VALUE); // on top
+                    height.numberFormat(NumberFormat.blank());
+                    shown++;
+                }
                 for (Map.Entry<UUID, Integer> e : entries) {
                     if (shown >= 14) break; // keep room for title
                     String name = "unknown";
@@ -206,6 +232,9 @@ public class McManhunt extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        ItemRoll.cancelAll();
+        RevealEffects.cleanup();
+        maceMusic.disable();
         lobbyManager.shutdown();
         // Save persistent scores on shutdown
         savePersistentScores();
@@ -259,6 +288,18 @@ public class McManhunt extends JavaPlugin {
 
     public ArenaManager getArenaManager() {
         return arenaManager;
+    }
+
+    public LobbyItems getLobbyItems() {
+        return lobbyItems;
+    }
+
+    public CombatTracker getCombatTracker() {
+        return combatTracker;
+    }
+
+    public MaceMusic getMaceMusic() {
+        return maceMusic;
     }
 
     public BorderController getBorderController() {
@@ -399,6 +440,10 @@ public class McManhunt extends JavaPlugin {
         }
         borderController.stop();
 
+        ItemRoll.cancelAll();
+        RevealEffects.cleanup();
+        combatTracker.clear();
+        maceMusic.stop();
         stopCountdown();
         protectedItems.clear();
         // Reset per-round wins, boosts and elytra limits
@@ -427,45 +472,30 @@ public class McManhunt extends JavaPlugin {
         return ownerKey;
     }
 
-    public Map<Material, Double> getItemWeights() {
-        return itemWeights;
-    }
-
-    /** Multiply an item's weight by 1.05 (boost by 5%) and return new weight. */
-    public double boostItem(Material mat) {
-        if (mat == null) return 0.0;
-        // increment boost count for this material and set weight = 1.0 * (1.05^count)
-        int count = boostCounts.getOrDefault(mat, 0) + 1;
-        boostCounts.put(mat, count);
-        double nw = Math.pow(1.05, count);
-        itemWeights.put(mat, nw);
-        return nw;
-    }
-
-    // New API: per-player boosts
+    /** The item this player has boosted, or null. A boost only counts for the player's own rolls. */
     public Material getPlayerBoost(UUID player) {
         return playerBoosts.get(player);
     }
 
+    /** Boosts an item for this player, replacing their previous boost. Null removes it. */
     public void setPlayerBoost(UUID player, Material mat) {
-        if (player == null) return;
         if (mat == null) {
             playerBoosts.remove(player);
-            return;
+        } else {
+            playerBoosts.put(player, mat);
         }
-        playerBoosts.put(player, mat);
     }
 
-    public void clearPlayerBoost(UUID player) {
-        if (player == null) return;
-        Material prev = playerBoosts.remove(player);
-        if (prev == null) return;
-        // decrement boost count and recompute weight
-        int count = boostCounts.getOrDefault(prev, 0) - 1;
-        if (count < 0) count = 0;
-        boostCounts.put(prev, count);
-        double nw = Math.pow(1.05, count);
-        itemWeights.put(prev, nw);
+    /** Rolls an item for this player: every item is equally likely, the boosted one BOOST_FACTOR times as likely. */
+    public Material rollItem(Player player) {
+        // An elytra is only given once per game, so it can't come up again
+        boolean noElytra = hasReceivedElytra(player.getUniqueId());
+        List<Material> items = noElytra ? allowedItems.stream().filter(m -> m != Material.ELYTRA).toList() : allowedItems;
+        if (items.isEmpty()) return null;
+        Material boost = getPlayerBoost(player.getUniqueId());
+        int extra = items.contains(boost) ? BOOST_FACTOR - 1 : 0;
+        int roll = random.nextInt(items.size() + extra);
+        return roll < items.size() ? items.get(roll) : boost;
     }
 
     // Win tracking for scoreboard
@@ -511,10 +541,11 @@ public class McManhunt extends JavaPlugin {
 
     public void resetRoundStats() {
         roundWins.clear();
-        // Revert active boosts before clearing
-        for (UUID pid : new ArrayList<>(playerBoosts.keySet())) {
-            clearPlayerBoost(pid);
-        }
+        // Someone in the lobby chose their boost for the next round, so they keep it
+        playerBoosts.keySet().removeIf(id -> {
+            Player player = Bukkit.getPlayer(id);
+            return player == null || !lobbyManager.isInLobby(player);
+        });
         // Clear elytra recipients for new round
         elytraRecipients.clear();
     }
@@ -545,7 +576,7 @@ public class McManhunt extends JavaPlugin {
             }
             String msg = "§eNext item in: §f" + s + "s";
             for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
-                p.sendActionBar(Component.text(msg));
+                p.sendActionBar(Component.text(combatTracker.isInCombat(p) ? msg + "  §c⚔ In combat" : msg));
             }
         }, 0L, 20L);
     }

@@ -62,8 +62,8 @@ public class GiveItemCommand implements CommandExecutor {
             return true;
         }
 
-        // Exactly what a real drop gives, message included
-        RandomItemTask.giveDrop(plugin, player, mat);
+        // Exactly what a real drop does, animation and effects included
+        RandomItemTask.roll(plugin, player, mat);
 
         return true;
     }

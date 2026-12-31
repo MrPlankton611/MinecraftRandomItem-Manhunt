@@ -16,6 +16,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPortalEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -46,6 +47,7 @@ public class LobbyManager implements Listener {
     private boolean lobbyProtected = false;
     private Location lobbySpawn;
     private Location gameSpawn; // where the current game is taking place
+    private Location decidedRound; // gameSpawn of the last round that has a result
 
     public LobbyManager(McManhunt plugin) {
         this.plugin = plugin;
@@ -216,7 +218,7 @@ public class LobbyManager implements Listener {
         return player.getScoreboardTags().contains("fakeplayer");
     }
 
-    private boolean isInLobby(Player player) {
+    public boolean isInLobby(Player player) {
         return lobbySpawn != null && player.getWorld().equals(lobbySpawn.getWorld())
                 && player.getGameMode() == GameMode.ADVENTURE;
     }
@@ -228,8 +230,14 @@ public class LobbyManager implements Listener {
                 && event.getPlayer().getWorld().equals(gameSpawn.getWorld());
         if (!inGame && lobbySpawn != null) {
             Player player = event.getPlayer();
+            // Someone who quit on the death screen comes back dead, and the dead can't be teleported
+            if (player.isDead()) player.setHealth(20);
             player.teleport(lobbySpawn);
             player.setGameMode(GameMode.ADVENTURE);
+            // Someone who left during a round may still carry items and effects from it
+            player.getInventory().clear();
+            player.clearActivePotionEffects();
+            plugin.getLobbyItems().give(player);
             player.showTitle(Title.title(Component.text("§6§l✦ McManhunt+ ✦"), Component.text("§bWaiting for game to start..."), Title.Times.times(ticksToDuration(10), ticksToDuration(60), ticksToDuration(20))));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
         }
@@ -253,10 +261,10 @@ public class LobbyManager implements Listener {
         }
     }
 
-    /** Nothing hurts in the lobby, except /kill. */
+    /** Nothing hurts in the lobby or after the end of a round, except /kill. */
     @EventHandler
     public void onLobbyDamage(EntityDamageEvent event) {
-        if (event.getEntity() instanceof Player player && isInLobby(player)
+        if (event.getEntity() instanceof Player player && (isInLobby(player) || isDecided())
                 && event.getCause() != EntityDamageEvent.DamageCause.KILL) {
             event.setCancelled(true);
         }
@@ -415,10 +423,13 @@ public class LobbyManager implements Listener {
         for (Player player : Bukkit.getOnlinePlayers()) {
             // Dead players can't be teleported and would keep the round's world loaded
             if (player.isDead()) player.spigot().respawn();
+            // Moves items on the cursor or in the crafting grid into the inventory, which is cleared below
+            player.closeInventory();
             player.teleport(lobbySpawn);
             player.setGameMode(GameMode.ADVENTURE);
             player.getInventory().clear();
             player.getEnderChest().clear();
+            plugin.getLobbyItems().give(player);
             // Nothing from the round follows players into the lobby
             player.clearActivePotionEffects();
             player.setFireTicks(0);
@@ -443,42 +454,54 @@ public class LobbyManager implements Listener {
             }
         }
 
+        // The winner of a decided round can't lose it anymore
+        if (!isFake(player) && !isDecided()) plugin.addLoss(player.getUniqueId());
+
         // Switch to spectator after a short delay (after respawn screen)
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (gameRunning) {
                 player.setGameMode(GameMode.SPECTATOR);
-                // Record the loss for this player
-                if (!isFake(player)) plugin.addLoss(player.getUniqueId());
                 player.showTitle(Title.title(Component.text("§c§lYOU DIED"), Component.text("§7You are now spectating"), Title.Times.times(ticksToDuration(10), ticksToDuration(60), ticksToDuration(20))));
-                player.sendMessage(Component.text("§7You died and are now spectating. Wait for the game to end.").toString());
+                player.sendMessage("§7You died and are now spectating. Wait for the game to end.");
 
                 // Check if game should end (1 or 0 players left)
-                checkGameOver();
+                checkGameOver(false);
             }
         }, 2L);
     }
 
     /**
      * Checks how many survival players remain.
-     * If 0 — everyone died. If 1 — that player wins.
+     * If 0 — everyone died. If 1 — that player wins, unless they started the round alone (someoneLeft = false).
      */
-    private void checkGameOver() {
-        if (!gameRunning) return;
+    private void checkGameOver(boolean someoneLeft) {
+        if (!gameRunning || isDecided()) return;
 
         Player lastAlive = null;
         int aliveCount = 0;
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (p.getGameMode() == GameMode.SURVIVAL) {
+            // Two can die at the same moment: the second one is not a spectator yet, but dead
+            if (p.getGameMode() == GameMode.SURVIVAL && !p.isDead()) {
                 lastAlive = p;
                 aliveCount++;
             }
         }
 
+        boolean won = aliveCount == 1 && (someoneLeft || Bukkit.getOnlinePlayers().size() > 1);
+        if (aliveCount == 0 || won) {
+            // The round is decided: no more items, whose animation would cover the winner's title
+            decidedRound = gameSpawn;
+            plugin.getBorderController().stop();
+            plugin.getRandomItemCommand().forceStop();
+            plugin.stopCountdown();
+            ItemRoll.cancelAll();
+            RevealEffects.cleanup();
+        }
         if (aliveCount == 0) {
             String msg = "§c§l☠ Everyone has died! Game over! ☠";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(msg));
             stopThisRoundLater(60L);
-        } else if (aliveCount == 1 && Bukkit.getOnlinePlayers().size() > 1) {
+        } else if (won) {
             // Last player standing wins!
             String winMsg = "§6§l✦ " + lastAlive.getName() + " wins! ✦";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(winMsg));
@@ -493,6 +516,20 @@ public class LobbyManager implements Listener {
             stopThisRoundLater(100L); // 5 second delay
          }
      }
+
+    /** True in the few seconds between the end of the fight and the way back to the lobby. */
+    public boolean isDecided() {
+        return gameSpawn != null && gameSpawn == decidedRound;
+    }
+
+    /** Someone who leaves is out of the round for now. Without this, the last player left would never win. */
+    @EventHandler
+    public void onPlayerQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        boolean playing = gameRunning && gameSpawn != null && player.getGameMode() == GameMode.SURVIVAL
+                && player.getWorld().equals(gameSpawn.getWorld());
+        if (playing) Bukkit.getScheduler().runTask(plugin, () -> checkGameOver(true));
+    }
 
     /** Ends the current round after a delay, unless it was stopped (and maybe a new one started) by then. */
     private void stopThisRoundLater(long ticks) {
