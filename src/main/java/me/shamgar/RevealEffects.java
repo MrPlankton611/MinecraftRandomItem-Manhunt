@@ -1,5 +1,6 @@
 package me.shamgar;
 
+import com.destroystokyo.paper.ClientOption;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
@@ -522,11 +523,8 @@ public final class RevealEffects {
         Component big = Component.text().append(picture, Component.text(" §6§l" + item + " "), picture).build();
         Title title = Title.title(big, Component.text("§6§l" + player.getName() + " GOT THE " + item),
                 Title.Times.times(Duration.ZERO, Duration.ofMillis(2500), Duration.ofSeconds(1)));
-        // In the next tick, when everyone's rolls that start or end together with this have done so
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            if (plugin.getLobbyManager().isDecided()) return; // the winner's title comes first
-            for (Player p : Bukkit.getOnlinePlayers()) if (!plugin.getCombatTracker().isBusy(p)) ItemRoll.showTitle(p, title);
-        });
+        if (plugin.getLobbyManager().isDecided()) return; // the winner's title comes first
+        for (Player p : Bukkit.getOnlinePlayers()) if (!plugin.getCombatTracker().isBusy(p)) p.showTitle(title);
     }
 
     // ---- curves ----
@@ -582,6 +580,7 @@ public final class RevealEffects {
         private ObjIntConsumer<Show> frame;
         private int t = 0;
         private int momentTick = -1;
+        private int sent = 0; // particles, to leave some out
         private Runnable moment;
         private double yaw;
         // Of the current tick
@@ -654,6 +653,13 @@ public final class RevealEffects {
 
         // Everything that is drawn goes through here. What everyone may see is also visible from far away.
         private void send(List<Player> to, Particle type, double x, double y, double z, int count, double dx, double dy, double dz, double speed, Object data) {
+            // For slow computers: the particle setting of each player counts, and what they won't see isn't even sent
+            boolean third = sent++ % 3 == 0;
+            to = to.stream().filter(p -> switch (p.getClientOption(ClientOption.PARTICLE_VISIBILITY)) {
+                case ALL -> true;
+                case DECREASED -> third;
+                case MINIMAL -> false;
+            }).toList();
             if (!to.isEmpty()) world.spawnParticle(type, to, null, x, y, z, count, dx, dy, dz, speed, data, everyone);
         }
 
