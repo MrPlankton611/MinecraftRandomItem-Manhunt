@@ -6,10 +6,8 @@ import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.List;
 
@@ -80,72 +78,12 @@ public class GiveItemCommand implements CommandExecutor {
 
         ItemStack item = new ItemStack(mat, quantity);
 
-        // Apply enchantments to spears and maces
-        applySpecialEnchantments(item, mat);
+        // Same random enchantments as a real drop
+        EnchantmentUtil.applyRandomEnchantments(item, plugin.getRandom());
 
         player.getInventory().addItem(item);
         player.sendMessage("§a§l✓ §r§7Given §f" + materialName + "§7 (x" + quantity + ")");
 
         return true;
     }
-
-    /**
-     * Applies enchantments to spears and maces:
-     * - Spears: Always get Lunge III
-     * - Maces: Always get Wind Burst I, with 1/100 chance of getting Wind Burst I + Density V or Breach IV instead
-     */
-    private void applySpecialEnchantments(ItemStack item, Material mat) {
-        try {
-            // Check if material is SPEAR (only in 1.21+)
-            if (mat.name().equals("SPEAR")) {
-                ItemMeta meta = item.getItemMeta();
-                if (meta != null) {
-                    Enchantment lunge = EnchantmentUtil.getEnchantment("LUNGE");
-                    if (lunge != null) {
-                        meta.addEnchant(lunge, 3, true);
-                        item.setItemMeta(meta);
-                        plugin.getLogger().info("Applied Lunge III to given spear");
-                    }
-                }
-            } else if (mat == Material.MACE) {
-                ItemMeta meta = item.getItemMeta();
-                if (meta != null) {
-                    Enchantment windBurst = EnchantmentUtil.getEnchantment("WIND_BURST");
-                    Enchantment density = EnchantmentUtil.getEnchantment("DENSITY");
-                    Enchantment breach = EnchantmentUtil.getEnchantment("BREACH");
-
-                    if (windBurst != null) {
-                        // 1/100 chance for special enchantments
-                        if (plugin.getRandom().nextInt(100) == 0) {
-                            int specialChoice = plugin.getRandom().nextInt(2); // 0 = Density, 1 = Breach
-                            if (specialChoice == 0 && density != null) {
-                                // Wind Burst I + Density V
-                                meta.addEnchant(windBurst, 1, true);
-                                meta.addEnchant(density, 5, true);
-                                plugin.getLogger().info("Applied Wind Burst I + Density V to given mace");
-                            } else if (specialChoice == 1 && breach != null) {
-                                // Wind Burst I + Breach IV
-                                meta.addEnchant(windBurst, 1, true);
-                                meta.addEnchant(breach, 4, true);
-                                plugin.getLogger().info("Applied Wind Burst I + Breach IV to given mace");
-                            } else {
-                                // Fallback: just wind burst
-                                meta.addEnchant(windBurst, 1, true);
-                                plugin.getLogger().info("Applied Wind Burst I to given mace (fallback)");
-                            }
-                        } else {
-                            // Normal: Just Wind Burst I
-                            meta.addEnchant(windBurst, 1, true);
-                            plugin.getLogger().info("Applied Wind Burst I to given mace");
-                        }
-                        item.setItemMeta(meta);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            plugin.getLogger().warning("Failed to apply enchantments: " + e.getMessage());
-            e.printStackTrace();
-        }
-    }
 }
-

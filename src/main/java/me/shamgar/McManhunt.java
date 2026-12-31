@@ -12,7 +12,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
-import org.bukkit.WorldCreator;
 import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -41,6 +40,7 @@ public class McManhunt extends JavaPlugin {
     private final Random random = new Random();
     private long itemIntervalTicks = 1200L; // default 60 seconds
     private LobbyManager lobbyManager;
+    private final ArenaManager arenaManager = new ArenaManager(this);
     private RandomItemCommand randomItemCmd;
     private PlayerTrackerTask playerTrackerTask;
     private NamespacedKey ownerKey;
@@ -81,9 +81,6 @@ public class McManhunt extends JavaPlugin {
     private final Map<UUID, Integer> totalWins = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> totalLosses = new ConcurrentHashMap<>();
 
-    // Track which pregenerated world folder names have been used this session so we avoid reusing them
-    private final java.util.Set<String> usedPregenWorlds = ConcurrentHashMap.newKeySet();
-
     // Track which players have received elytra in the current game (only one per player)
     private final java.util.Set<UUID> elytraRecipients = ConcurrentHashMap.newKeySet();
 
@@ -107,8 +104,6 @@ public class McManhunt extends JavaPlugin {
         // Load persistent scores
         loadPersistentScores();
         loadAllowedItems();
-        // Load used pregen world list persisted across restarts
-        loadUsedPregenWorlds();
         getLogger().info("McManhuntPlus enabled! Loaded " + allowedItems.size() + " allowed items.");
 
         // Setup lobby
@@ -128,6 +123,7 @@ public class McManhunt extends JavaPlugin {
                     player.setGameMode(org.bukkit.GameMode.ADVENTURE);
                 }
             }
+            arenaManager.prepareNext();
         }, 20L); // 1 second delay
 
         randomItemCmd = new RandomItemCommand(this);
@@ -220,8 +216,6 @@ public class McManhunt extends JavaPlugin {
     public void onDisable() {
         // Save persistent scores on shutdown
         savePersistentScores();
-        // Save used pregenerated-world tracking so we don't repeat worlds across restarts
-        saveUsedPregenWorlds();
         getLogger().info("McManhuntPlus disabled.");
     }
 
@@ -270,6 +264,10 @@ public class McManhunt extends JavaPlugin {
         this.itemIntervalTicks = ticks;
     }
 
+    public ArenaManager getArenaManager() {
+        return arenaManager;
+    }
+
     public LobbyManager getLobbyManager() {
         return lobbyManager;
     }
@@ -295,102 +293,18 @@ public class McManhunt extends JavaPlugin {
     );
 
     /**
-     * Scans the pregen_worlds folder in the server directory, picks a random world,
-     * loads it into Bukkit, and returns it. Returns null if no worlds are found.
-     */
-    public World loadRandomPregenWorld() {
-        getLogger().info("World container: " + Bukkit.getWorldContainer().getAbsolutePath());
-        getLogger().info("Working directory: " + new File(".").getAbsolutePath());
-
-        // Try world container first, then fall back to working directory (server root)
-        File pregenFolder = new File(Bukkit.getWorldContainer(), "pregen_worlds");
-        getLogger().info("Checking world container path: " + pregenFolder.getAbsolutePath()
-                + " exists=" + pregenFolder.exists());
-
-        if (!pregenFolder.exists() || !pregenFolder.isDirectory()) {
-            pregenFolder = new File("pregen_worlds");
-            getLogger().info("Checking working dir path: " + pregenFolder.getAbsolutePath()
-                    + " exists=" + pregenFolder.exists());
-        }
-
-        if (!pregenFolder.exists() || !pregenFolder.isDirectory()) {
-            getLogger().warning("pregen_worlds folder not found anywhere!");
-            return null;
-        }
-
-        // List all subdirectories
-        File[] allDirs = pregenFolder.listFiles(File::isDirectory);
-        if (allDirs == null || allDirs.length == 0) {
-            getLogger().warning("pregen_worlds/ folder is empty (no subdirectories)!");
-            // Also log ALL contents for debugging
-            File[] allFiles = pregenFolder.listFiles();
-            if (allFiles != null) {
-                for (File f : allFiles) {
-                    getLogger().info("  found: " + f.getName() + " (dir=" + f.isDirectory() + ")");
-                }
-            }
-            return null;
-        }
-
-        // Filter to only valid worlds that contain level.dat
-        File[] worldFolders = pregenFolder.listFiles(f ->
-                f.isDirectory() && new File(f, "level.dat").exists());
-
-        if (worldFolders == null || worldFolders.length == 0) {
-            getLogger().warning("No valid worlds found in pregen_worlds/ – each world folder must contain a level.dat file");
-            return null;
-        }
-
-        // Build a list of candidate folders that we haven't used yet this session
-        List<File> candidates = new ArrayList<>();
-        for (File f : worldFolders) {
-            if (!usedPregenWorlds.contains(f.getName())) {
-                candidates.add(f);
-            }
-        }
-
-        // If we've used them all, clear the used set and allow reuse
-        if (candidates.isEmpty()) {
-            getLogger().info("All pregenerated worlds have been used this session — resetting used list to allow reuse.");
-            usedPregenWorlds.clear();
-            // persist clearing so restarts also see the reset
-            saveUsedPregenWorlds();
-            for (File f : worldFolders) candidates.add(f);
-        }
-
-        // Pick a random candidate
-        File chosen = candidates.get(new java.util.Random().nextInt(candidates.size()));
-        // Mark as used
-        usedPregenWorlds.add(chosen.getName());
-        // persist the fact we've used this folder so restarts won't reuse it
-        saveUsedPregenWorlds();
-
-        String worldPath = "pregen_worlds/" + chosen.getName();
-
-        getLogger().info("Loading pregenerated world: " + worldPath + " (chosen folder: " + chosen.getName() + ")");
-
-        // WorldCreator resolves paths relative to the server's world container
-        World world = new WorldCreator(worldPath).createWorld();
-        if (world != null) {
-            getLogger().info("World loaded successfully: " + world.getName());
-        } else {
-            getLogger().severe("Failed to load world: " + worldPath);
-        }
-        return world;
-    }
-
-    /**
      * Finds a safe spawn location in the given world.
      * Searches outward in a spiral from the world spawn to find solid ground
-     * with 2 air blocks above (no water, lava, etc.).
+     * with 2 air blocks above (no water, lava, etc.). Generates the chunks it looks at,
+     * so the search is kept small.
      */
     public Location findSafeSpawn(World world) {
         Location spawn = world.getSpawnLocation();
         int centerX = spawn.getBlockX();
         int centerZ = spawn.getBlockZ();
 
-        // Search in an expanding square spiral, up to 500 blocks out
-        for (int radius = 0; radius <= 500; radius += 4) {
+        // Search in an expanding square spiral, up to 160 blocks out
+        for (int radius = 0; radius <= 160; radius += 4) {
             for (int dx = -radius; dx <= radius; dx += 4) {
                 for (int dz = -radius; dz <= radius; dz += 4) {
                     // Only check the edges of each ring (skip inner already-checked area)
@@ -479,6 +393,8 @@ public class McManhunt extends JavaPlugin {
      * Stops the current game and sends everyone back to lobby.
      */
     public void stopGame() {
+        // The delayed stop after a win can arrive after someone already used /randomitem stop
+        if (!lobbyManager.isGameRunning()) return;
         if (randomItemCmd != null && randomItemCmd.isRunning()) {
             randomItemCmd.forceStop();
         }
@@ -488,49 +404,16 @@ public class McManhunt extends JavaPlugin {
         // Stop any ongoing border shrink
         stopBorderShrink();
 
-        // Clear dropped items in the game world (if set)
-        if (lobbyManager != null && lobbyManager.getGameSpawn() != null) {
-            World gw = lobbyManager.getGameSpawn().getWorld();
-            if (gw != null) {
-                int removed = 0;
-                for (org.bukkit.entity.Entity ent : gw.getEntities()) {
-                    if (ent instanceof org.bukkit.entity.Item) {
-                        UUID id = ent.getUniqueId();
-                        ent.remove();
-                        protectedItems.remove(id);
-                        removed++;
-                    }
-                }
-                getLogger().info("Cleared " + removed + " dropped items from game world.");
-                String _clearMsg = "§eCleared §b" + removed + " §edropped items from the game world.";
-                for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(_clearMsg));
-
-                // Reset that world's world border to a very large size and center on world spawn
-                try {
-                    WorldBorder wb = gw.getWorldBorder();
-                    Location spawn = gw.getSpawnLocation();
-                    wb.setCenter(spawn.getX(), spawn.getZ());
-                    double safeMax = 59999967.0;
-                    try {
-                        wb.setSize(Math.min(safeMax, wb.getSize()));
-                    } catch (Throwable t) {
-                        wb.setSize(safeMax);
-                    }
-                    getLogger().info("Reset world border for world " + gw.getName() + " to large default.");
-                } catch (Throwable ignored) {
-                }
-            }
-        }
-        // Reset per-round wins
-        roundWins.clear();
-        // Clear boosts
-        // Revert any active boosts so itemWeights are restored
-        for (UUID pid : new ArrayList<>(playerBoosts.keySet())) {
-            clearPlayerBoost(pid);
-        }
+        stopCountdown();
+        protectedItems.clear();
+        // Reset per-round wins, boosts and elytra limits
+        resetRoundStats();
         // Reset advancements for all players so each round starts fresh
         resetAllAdvancements();
+        World arena = lobbyManager.getGameSpawn().getWorld();
         lobbyManager.sendAllToLobby();
+        // Delete the finished world and start on the next one
+        arenaManager.retire(arena);
     }
 
     /**
@@ -830,42 +713,6 @@ public class McManhunt extends JavaPlugin {
             }
         } catch (IOException e) {
             getLogger().severe("Failed to write scores.txt: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Load the list of used pregenerated world folder names from disk (one per line).
-     * File location: <plugin data folder>/used_pregen.txt
-     */
-    private void loadUsedPregenWorlds() {
-        File f = new File(getDataFolder(), "used_pregen.txt");
-        if (!f.exists()) return;
-        try (BufferedReader br = new BufferedReader(new FileReader(f))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty() || line.startsWith("#")) continue;
-                usedPregenWorlds.add(line);
-            }
-            getLogger().info("Loaded " + usedPregenWorlds.size() + " used pregenerated world(s) from disk.");
-        } catch (IOException e) {
-            getLogger().warning("Failed to read used_pregen.txt: " + e.getMessage());
-        }
-    }
-
-    /**
-     * Persist the current used pregenerated world folder names to disk.
-     */
-    private synchronized void saveUsedPregenWorlds() {
-        File f = new File(getDataFolder(), "used_pregen.txt");
-        try (BufferedWriter bw = new BufferedWriter(new FileWriter(f))) {
-            bw.write("# used pregenerated world folder names - one per line"); bw.newLine();
-            for (String s : usedPregenWorlds) {
-                bw.write(s);
-                bw.newLine();
-            }
-        } catch (IOException e) {
-            getLogger().severe("Failed to write used_pregen.txt: " + e.getMessage());
         }
     }
 

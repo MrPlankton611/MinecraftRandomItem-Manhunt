@@ -1,5 +1,6 @@
 package me.shamgar.commands;
 
+import me.shamgar.ArenaManager;
 import me.shamgar.McManhunt;
 import me.shamgar.tasks.RandomItemTask;
 import net.kyori.adventure.text.Component;
@@ -60,32 +61,31 @@ public class RandomItemCommand implements CommandExecutor {
                 sender.sendMessage("§cRandom items are not currently running.");
                 return true;
             }
-            task.cancel();
-            task = null;
-            running = false;
             String msgStop = "§c§l⚠ Random items stopped!";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(msgStop));
 
-            // Send everyone back to lobby
-            plugin.getLobbyManager().sendAllToLobby();
+            // Same cleanup as when a round ends by itself
+            plugin.stopGame();
             return true;
         }
 
-        if (running) {
+        // The game already counts as running during the 5 second countdown
+        if (running || plugin.getLobbyManager().isGameRunning()) {
             sender.sendMessage("§eRandom items are already running! Use §f/randomitem stop §eto stop.");
             return true;
         }
 
-        // Load a random pregenerated world
-        sender.sendMessage("§eLoading a random world...");
-        World world = plugin.loadRandomPregenWorld();
-        if (world == null) {
-            sender.sendMessage("§cNo pregenerated world found! Make sure pregen_worlds/ contains valid worlds.");
+        // Take the world that was prepared while everyone was in the lobby
+        Location safeSpawn = plugin.getArenaManager().takeNext();
+        if (safeSpawn == null) {
+            sender.sendMessage("§cCould not create a new world. Check the server console.");
             return true;
         }
-
-        // Find a safe spawn
-        Location safeSpawn = plugin.findSafeSpawn(world);
+        World world = safeSpawn.getWorld();
+        int percent = plugin.getArenaManager().percentGenerated();
+        if (percent < 100) {
+            sender.sendMessage("§eThe world is only " + percent + "% generated, so there may be some lag.");
+        }
 
         // Mark game as running
         plugin.getLobbyManager().setGameRunning(true);
@@ -96,7 +96,7 @@ public class RandomItemCommand implements CommandExecutor {
 
         // Announce countdown
         String preMsg1 = "§6§l✦ Srikar Fuck you! ✦";
-        String preMsg2 = "§eTeleporting to §b" + world.getName() + " §ein 5 seconds...";
+        String preMsg2 = "§eTeleporting to a §bbrand new world §ein 5 seconds...";
         for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(preMsg1));
         for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(preMsg2));
 
@@ -153,13 +153,11 @@ public class RandomItemCommand implements CommandExecutor {
             // Set the game world border to 1500x1500 centered on spawn
             WorldBorder border = world.getWorldBorder();
             border.setCenter(safeSpawn.getX(), safeSpawn.getZ());
-            border.setSize(1500);
+            border.setSize(ArenaManager.BORDER_SIZE);
             String borderMsg = "§eWorld border set to §b1500x1500 §ecentered on spawn.";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(borderMsg));
 
-            // Lock the game world to always daytime
-            world.setTime(1000); // morning
-            world.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+            // The world was locked to daytime when it was created
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text("§e☀ Time locked to daytime."));
 
             // Start scheduled border shrink in plugin (100 blocks per minute down to 500)

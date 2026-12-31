@@ -1,6 +1,6 @@
 # 🎯 McManhunt+ — Minecraft Random Item Manhunt Plugin (Vibecoded for fun)
 
-A Paper/Spigot plugin for Minecraft 1.21+ that runs a **Random Item Manhunt** game mode. Players are teleported to a random pregenerated world and receive random items on a timer — last player standing wins!
+A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode. Players are teleported to a brand new random world every round and receive random items on a timer — last player standing wins!
 
 ---
 
@@ -11,10 +11,13 @@ A Paper/Spigot plugin for Minecraft 1.21+ that runs a **Random Item Manhunt** ga
 - Players get **1 stack in their inventory + 7 stacks dropped** around them.
 - Dropped items are **owner-protected** — other players can never pick up your items.
 - Items are selected using a **weighted random system** that players can influence with boosts.
+- **Gear comes enchanted**: every weapon, tool and armor piece rolls 1–3 random enchantments that fit it, and each dropped copy rolls its own.
+- **Spears always have Lunge III** and maces always have Wind Burst I, on top of the random ones. Crafted spears and maces get them too.
 
-### 🗺️ Pregenerated Worlds
-- The plugin randomly selects a world from a `pregen_worlds/` folder in your server directory.
-- Each world is only used **once** before all worlds are cycled through (persists across restarts).
+### 🗺️ New World Every Round
+- No world setup needed: the next random world is **created while players wait in the lobby** and **deleted after its round**.
+- Everything inside the starting border is generated in the background, so there is little lag when the round starts.
+- Nether and End portals are disabled during a round.
 - Players spawn on a **safe surface** (no suffocation, no lava, no water).
 - Each player spawns at a **random offset** within 10 blocks of the spawn point — no two players on the same block.
 
@@ -34,7 +37,6 @@ A Paper/Spigot plugin for Minecraft 1.21+ that runs a **Random Item Manhunt** ga
 - Border **shrinks by 100 blocks every minute**, hard-stopping at **500×500**.
 - **10-second warning** with a bright red title and sound before each shrink.
 - Live countdown displayed on the actionbar during the final 10 seconds.
-- Border resets after every round.
 
 ### 💀 Death & Spectating
 - When a player dies, they become a **spectator** in the game world so they can watch the remaining players.
@@ -73,7 +75,7 @@ A Paper/Spigot plugin for Minecraft 1.21+ that runs a **Random Item Manhunt** ga
 
 | Command | Description |
 |---|---|
-| `/randomitem` | Start a new random item game (loads a random world, teleports players, starts item drops) |
+| `/randomitem` | Start a new random item game (teleports players to a new world, starts item drops) |
 | `/randomitem stop` | Stop the current game and return everyone to the lobby |
 | `/randomitemtimer <seconds>` | Change the interval between random item drops |
 | `/boostitem <MATERIAL>` | Boost an item's drop probability by 5% (one boost per player) |
@@ -88,7 +90,8 @@ A Paper/Spigot plugin for Minecraft 1.21+ that runs a **Random Item Manhunt** ga
 ```
 src/main/
 ├── java/me/shamgar/
-│   ├── McManhunt.java              # Main plugin class — item loading, world management, scoring, border shrink
+│   ├── McManhunt.java              # Main plugin class — item loading, scoring, border shrink
+│   ├── ArenaManager.java           # Creates, pre-generates and deletes the world of each round
 │   ├── LobbyManager.java           # Lobby building, event handling (death, PvP, drops, pickups)
 │   ├── commands/
 │   │   ├── RandomItemCommand.java       # /randomitem — starts/stops the game
@@ -110,8 +113,8 @@ src/main/
 ## ⚙️ Setup
 
 ### Prerequisites
-- **Paper** or **Spigot** server running Minecraft **1.21+**
-- **Java 21+**
+- **Paper** server running Minecraft **26.4+** (Spigot and Fabric are not supported)
+- **Java 25+**
 - **Maven** (for building)
 
 ### Installation
@@ -129,14 +132,14 @@ src/main/
 
 3. **Copy the JAR** from `target/mcmanhuntplus-1.0-SNAPSHOT.jar` to your server's `plugins/` folder.
 
-4. **Set up pregenerated worlds:**
-   - Create a `pregen_worlds/` folder in your server root directory.
-   - Add pregenerated world folders inside it (each must contain a `level.dat`).
-   - You can use tools like [Chunky](https://github.com/pop4959/Chunky) to pregenerate worlds.
-
-5. **Start your server** and the plugin will:
+4. **Start your server** and the plugin will:
    - Build the lobby automatically
+   - Create and generate the first world in the background
    - Copy `allowed_items.txt` to the plugin data folder (editable from there)
+
+### Faster World Generation
+
+In `config/paper-global.yml`, raise `chunk-system.worker-threads` (default: half of your CPU cores). With 8 threads on a 6-core Ryzen 5 7600X, a whole arena took about 23 seconds instead of 44.
 
 ### Customizing Items
 

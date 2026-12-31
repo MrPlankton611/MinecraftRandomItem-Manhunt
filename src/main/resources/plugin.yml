@@ -1,7 +1,7 @@
 name: McManhuntPlus
 version: 1.0
 main: me.shamgar.McManhunt
-api-version: '1.21'
+api-version: '26.4'
 commands:
   manhunt:
     description: Start the custom McManhunt mode

@@ -14,6 +14,7 @@ import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -106,7 +107,11 @@ public class LobbyManager implements Listener {
         World world = Bukkit.getWorlds().get(0); // default overworld
         int cx = world.getSpawnLocation().getBlockX();
         int cz = world.getSpawnLocation().getBlockZ();
-        int baseY = world.getHighestBlockYAt(cx, cz) + 5; // elevated platform
+        int spawnY = world.getSpawnLocation().getBlockY();
+        // After a restart the spawn is already on top of the lobby beacon: rebuild it in place
+        // instead of stacking another lobby above it
+        boolean alreadyBuilt = world.getBlockAt(cx, spawnY - 1, cz).getType() == Material.BEACON;
+        int baseY = alreadyBuilt ? spawnY - 1 : world.getHighestBlockYAt(cx, cz) + 5; // elevated platform
 
         plugin.getLogger().info("Building lobby at " + cx + ", " + baseY + ", " + cz);
 
@@ -228,7 +233,10 @@ public class LobbyManager implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent event) {
-        if (!gameRunning && lobbySpawn != null) {
+        // Mid-round, only players who were already in this round's world stay in it
+        boolean inGame = gameRunning && gameSpawn != null
+                && event.getPlayer().getWorld().equals(gameSpawn.getWorld());
+        if (!inGame && lobbySpawn != null) {
             Player player = event.getPlayer();
             player.teleport(lobbySpawn);
             player.setGameMode(GameMode.ADVENTURE);
@@ -244,8 +252,8 @@ public class LobbyManager implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        // Prevent leaving the platform before game starts
-        if (!gameRunning && lobbySpawn != null) {
+        // Prevent leaving the lobby platform
+        if (lobbySpawn != null) {
             Location to = event.getTo();
             if (to != null && to.getWorld() == lobbySpawn.getWorld()) {
                 double dist = Math.sqrt(
@@ -404,6 +412,8 @@ public class LobbyManager implements Listener {
         lobbyProtected = true;
         gameSpawn = null;
         for (Player player : Bukkit.getOnlinePlayers()) {
+            // Dead players can't be teleported and would keep the round's world loaded
+            if (player.isDead()) player.spigot().respawn();
             player.teleport(lobbySpawn);
             player.setGameMode(GameMode.ADVENTURE);
             player.getInventory().clear();
@@ -477,6 +487,12 @@ public class LobbyManager implements Listener {
             Bukkit.getScheduler().runTaskLater(plugin, plugin::stopGame, 100L); // 5 second delay
          }
      }
+
+    /** No Nether or End during a round: they are outside the border, and lead back to the lobby world. */
+    @EventHandler
+    public void onPlayerPortal(PlayerPortalEvent event) {
+        if (gameRunning) event.setCancelled(true);
+    }
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {

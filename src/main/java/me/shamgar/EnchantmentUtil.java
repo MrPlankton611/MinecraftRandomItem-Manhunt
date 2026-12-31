@@ -1,73 +1,63 @@
 package me.shamgar;
 
-import org.bukkit.NamespacedKey;
+import io.papermc.paper.registry.RegistryAccess;
+import io.papermc.paper.registry.RegistryKey;
+import org.bukkit.Material;
+import org.bukkit.Tag;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.Bukkit;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 
 /**
- * Utility class for enchantment operations.
+ * Enchantments for gear: guaranteed ones for spears and maces, random ones for everything handed out.
  */
 public class EnchantmentUtil {
 
-    private static boolean hasLoggedEnchantments = false;
+    /** Every kind of spear gets Lunge III, maces get Wind Burst I. Other items are left alone. */
+    public static void applyBase(ItemStack item) {
+        if (Tag.ITEMS_SPEARS.isTagged(item.getType())) {
+            item.addUnsafeEnchantment(Enchantment.LUNGE, 3);
+        } else if (item.getType() == Material.MACE) {
+            item.addUnsafeEnchantment(Enchantment.WIND_BURST, 1);
+        }
+    }
+
+    /** 1/100 chance for a crafted mace to also get Density V or Breach IV. */
+    public static void rollMaceBonus(ItemStack item, Random random) {
+        if (item.getType() != Material.MACE || random.nextInt(100) != 0) return;
+        if (random.nextBoolean()) {
+            item.addUnsafeEnchantment(Enchantment.DENSITY, 5);
+        } else {
+            item.addUnsafeEnchantment(Enchantment.BREACH, 4);
+        }
+    }
 
     /**
-     * Helper method to get an enchantment by name, trying multiple approaches.
-     * This handles differences in how enchantments are named across different Bukkit versions.
+     * For gear handed out by the game: the guaranteed enchantments plus 1 to 3 random ones that fit
+     * the item and each other, at random levels. No curses. Items that can't be enchanted are left alone.
      */
-    public static Enchantment getEnchantment(String name) {
-        // Log all available enchantments once on first call
-        if (!hasLoggedEnchantments) {
-            hasLoggedEnchantments = true;
-            Bukkit.getLogger().info("====== AVAILABLE ENCHANTMENTS ======");
-            for (Enchantment ench : Enchantment.values()) {
-                String key = ench.getKey() != null ? ench.getKey().toString() : "UNKNOWN";
-                Bukkit.getLogger().info("  " + ench.getName() + " -> " + key);
-            }
-            Bukkit.getLogger().info("====== END ENCHANTMENTS ======");
-        }
+    public static void applyRandomEnchantments(ItemStack item, Random random) {
+        applyBase(item);
+        // Elytra are deliberately handed out half broken, so no Unbreaking or Mending on those
+        if (item.getType() == Material.ELYTRA) return;
 
-        // Try getByName first with original case
-        Enchantment result = Enchantment.getByName(name);
-        if (result != null) {
-            Bukkit.getLogger().info("✓ Found enchantment by name: " + name);
-            return result;
+        List<Enchantment> options = new ArrayList<>();
+        for (Enchantment enchantment : RegistryAccess.registryAccess().getRegistry(RegistryKey.ENCHANTMENT)) {
+            if (!enchantment.isCursed() && enchantment.canEnchantItem(item)) options.add(enchantment);
         }
+        Collections.shuffle(options, random);
 
-        // Try getByName with lowercase
-        result = Enchantment.getByName(name.toLowerCase());
-        if (result != null) {
-            Bukkit.getLogger().info("✓ Found enchantment by lowercase: " + name);
-            return result;
+        int remaining = 1 + random.nextInt(3);
+        for (Enchantment enchantment : options) {
+            if (remaining == 0) break;
+            if (item.containsEnchantment(enchantment)
+                    || item.getEnchantments().keySet().stream().anyMatch(enchantment::conflictsWith)) continue;
+            item.addUnsafeEnchantment(enchantment, 1 + random.nextInt(enchantment.getMaxLevel()));
+            remaining--;
         }
-
-        // Try with minecraft: namespace
-        try {
-            NamespacedKey key = NamespacedKey.minecraft(name.toLowerCase());
-            result = Enchantment.getByKey(key);
-            if (result != null) {
-                Bukkit.getLogger().info("✓ Found enchantment by minecraft namespace: " + name);
-                return result;
-            }
-        } catch (Exception e) {
-            Bukkit.getLogger().warning("Failed to lookup " + name + " with minecraft namespace: " + e.getMessage());
-        }
-
-        // Try matching by enchantment name substring
-        for (Enchantment ench : Enchantment.values()) {
-            if (ench.getName() != null && ench.getName().equalsIgnoreCase(name)) {
-                Bukkit.getLogger().info("✓ Found enchantment by name match: " + name);
-                return ench;
-            }
-            // Try matching key name
-            if (ench.getKey() != null && ench.getKey().getKey().equalsIgnoreCase(name)) {
-                Bukkit.getLogger().info("✓ Found enchantment by key match: " + name);
-                return ench;
-            }
-        }
-
-        Bukkit.getLogger().warning("✗ Could not find enchantment: " + name);
-        return null;
     }
 }
-

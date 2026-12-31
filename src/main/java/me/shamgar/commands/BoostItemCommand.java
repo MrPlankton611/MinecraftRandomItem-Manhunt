@@ -31,6 +31,12 @@ public class BoostItemCommand implements CommandExecutor {
         try {
             Material mat = Material.valueOf(args[0].toUpperCase());
 
+            // Boosting adds the item to the drop pool, so only allow items that are already in it
+            if (!plugin.getAllowedItems().contains(mat)) {
+                sender.sendMessage("§c" + mat.name() + " is not in the random item list.");
+                return true;
+            }
+
             Material current = plugin.getPlayerBoost(player.getUniqueId());
             if (current != null && current.equals(mat)) {
                 sender.sendMessage("§cYou already boosted that item. You can only have one boost at a time.");

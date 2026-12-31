@@ -6,7 +6,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -27,11 +26,13 @@ public class RandomItemTask extends BukkitRunnable {
     // Survival-useful potion types to randomly apply
     private static final PotionType[] USEFUL_POTIONS = {
             PotionType.FIRE_RESISTANCE,
+            PotionType.FREEZING,
             PotionType.HARMING,
             PotionType.HEALING,
             PotionType.INVISIBILITY,
             PotionType.LEAPING,
             PotionType.LONG_FIRE_RESISTANCE,
+            PotionType.LONG_FREEZING,
             PotionType.LONG_INVISIBILITY,
             PotionType.LONG_LEAPING,
             PotionType.LONG_NIGHT_VISION,
@@ -69,59 +70,6 @@ public class RandomItemTask extends BukkitRunnable {
 
     public RandomItemTask(McManhunt plugin) {
         this.plugin = plugin;
-    }
-
-    /**
-     * Applies enchantments to spears and maces:
-     * - Spears: Always get Lunge III
-     * - Maces: Always get Wind Burst I, with 1/100 chance of getting Wind Burst I + Density V or Breach IV instead
-     */
-    private void applySpecialEnchantments(ItemStack item, Material mat) {
-        try {
-            // Check if material is SPEAR (only in 1.21+)
-            if (mat.name().equals("SPEAR")) {
-                ItemMeta meta = item.getItemMeta();
-                if (meta != null) {
-                    Enchantment lunge = EnchantmentUtil.getEnchantment("LUNGE");
-                    if (lunge != null) {
-                        meta.addEnchant(lunge, 3, true);
-                        item.setItemMeta(meta);
-                    }
-                }
-            } else if (mat == Material.MACE) {
-                ItemMeta meta = item.getItemMeta();
-                if (meta != null) {
-                    Enchantment windBurst = EnchantmentUtil.getEnchantment("WIND_BURST");
-                    Enchantment density = EnchantmentUtil.getEnchantment("DENSITY");
-                    Enchantment breach = EnchantmentUtil.getEnchantment("BREACH");
-
-                    if (windBurst != null) {
-                        // 1/100 chance for special enchantments
-                        if (random.nextInt(100) == 0) {
-                            int specialChoice = random.nextInt(2); // 0 = Density, 1 = Breach
-                            if (specialChoice == 0 && density != null) {
-                                // Wind Burst I + Density V
-                                meta.addEnchant(windBurst, 1, true);
-                                meta.addEnchant(density, 5, true);
-                            } else if (specialChoice == 1 && breach != null) {
-                                // Wind Burst I + Breach IV
-                                meta.addEnchant(windBurst, 1, true);
-                                meta.addEnchant(breach, 4, true);
-                            } else {
-                                // Fallback: just wind burst
-                                meta.addEnchant(windBurst, 1, true);
-                            }
-                        } else {
-                            // Normal: Just Wind Burst I
-                            meta.addEnchant(windBurst, 1, true);
-                        }
-                        item.setItemMeta(meta);
-                    }
-                }
-            }
-        } catch (Exception e) {
-            // Silently ignore - enchantments might not be available in this server version
-        }
     }
 
     private Material weightedPick() {
@@ -202,8 +150,8 @@ public class RandomItemTask extends BukkitRunnable {
                 }
             }
 
-            // Apply special enchantments to spears and maces
-            applySpecialEnchantments(give, mat);
+            // Give gear random enchantments
+            EnchantmentUtil.applyRandomEnchantments(give, random);
 
             player.getInventory().addItem(give);
             String itemName = isPotion ? formatName(mat.name()) + " (" + formatName(chosenPotion.name()) + ")" : formatName(mat.name());
@@ -230,8 +178,8 @@ public class RandomItemTask extends BukkitRunnable {
                     dropStack.setDurability(halfDurability);
                 }
 
-                // Apply special enchantments to dropped spears and maces
-                applySpecialEnchantments(dropStack, mat);
+                // Every dropped copy rolls its own random enchantments
+                EnchantmentUtil.applyRandomEnchantments(dropStack, random);
 
                 Item dropped = player.getWorld().dropItemNaturally(dropLoc, dropStack);
                 if (dropped != null) {
