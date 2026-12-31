@@ -164,14 +164,14 @@ public final class ItemRoll {
     private static void tickAll() {
         List<ItemRoll> done = new ArrayList<>();
         for (ItemRoll roll : ROLLS.values()) {
-            boolean busy = roll.plugin.getCombatTracker().isBusy(roll.player);
+            boolean skip = roll.plugin.getCombatTracker().skipsRoll(roll.player);
             double now = roll.ticksSince(roll.started);
-            // A fight or other trouble: clear the screen at once, the item arrives without the rest of the show
-            if (busy || !roll.canGoOn()) roll.hide();
-            if (!roll.canGoOn() || roll.delivered != 0 && (busy || roll.ticksSince(roll.delivered) >= STAY)) {
+            // A fight or other trouble, if that skips rolls: clear the screen at once, the item arrives without the rest of the show
+            if (skip || !roll.canGoOn()) roll.hide();
+            if (!roll.canGoOn() || roll.delivered != 0 && (skip || roll.ticksSince(roll.delivered) >= STAY)) {
                 roll.hide();
                 ROLLS.remove(roll.player.getUniqueId());
-            } else if (roll.delivered == 0 && (busy || now >= roll.ticks)) {
+            } else if (roll.delivered == 0 && (skip || now >= roll.ticks)) {
                 done.add(roll);
             } else if (!roll.landed) {
                 if (now >= roll.landTick) {

@@ -99,12 +99,12 @@ public class RandomItemTask extends BukkitRunnable {
 
     /**
      * Shows the scrolling items, then gives the player the item with the effects for its rarity.
-     * Players who are fighting or in trouble get their item right away and without a show.
+     * Players who are fighting or in trouble get it without the effects.
      */
     public static void roll(McManhunt plugin, Player player, Material mat) {
         // 4 seconds, shorter for quick timers and skipped for very quick ones
         int ticks = (int) Math.min(80L, plugin.getItemIntervalTicks() / 2);
-        if (ticks < 40 || player.getGameMode() != GameMode.SURVIVAL || plugin.getCombatTracker().isBusy(player)) ticks = 0;
+        if (ticks < 40 || player.getGameMode() != GameMode.SURVIVAL || plugin.getCombatTracker().skipsRoll(player)) ticks = 0;
         ItemRoll.start(plugin, player, mat, ticks, () -> {
             if (mat == Material.ELYTRA) plugin.markElytraReceived(player.getUniqueId());
             giveDrop(plugin, player, mat);

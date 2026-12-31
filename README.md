@@ -69,7 +69,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - Above it you get a warning, and after 3 seconds **damage that armor doesn't stop**. Blocks can't be placed above it.
 
 ### ⚔️ Combat
-- Whoever is **fighting** (until 10 seconds after the last hit), aiming, badly hurt, burning, falling or flying gets items **at once, without animation**. An animation that is already running disappears.
+- Item rolls keep running during a fight, but whoever is **fighting** (until 10 seconds after the last hit), aiming, badly hurt, burning, falling or flying gets the item **without the big effects** around them.
 - During a fight, border warnings are small and there are no big titles.
 - Sneaking or invisible players are not given away by the effects of their items.
 

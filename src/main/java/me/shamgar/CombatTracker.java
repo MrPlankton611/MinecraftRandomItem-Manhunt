@@ -19,11 +19,14 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Knows who is fighting right now, so that item animations don't get in the way.
+ * Knows who is fighting right now, so that effects and titles don't get in the way.
  * A fight lasts until 10 seconds after the last hit. Hitting or being hit by a player counts, and so does being
  * attacked by a mob, but not attacking an animal.
  */
 public class CombatTracker implements Listener {
+
+    /** Whether busy players get their item at once instead of the scrolling animation. Off: everyone always sees the roll. */
+    private static final boolean SKIP_ROLLS = false;
 
     private static final int COMBAT_TICKS = 200;
 
@@ -36,9 +39,13 @@ public class CombatTracker implements Listener {
         return hit != null && Bukkit.getCurrentTick() - hit < COMBAT_TICKS;
     }
 
-    /** Fighting, aiming or in any other trouble: a bad moment for an animation on the screen. */
+    /** Fighting, aiming or in any other trouble: a bad moment for big effects. */
     public boolean isBusy(Player player) {
         return isInCombat(player) || isInDanger(player) || isAiming(player);
+    }
+
+    public boolean skipsRoll(Player player) {
+        return SKIP_ROLLS && isBusy(player);
     }
 
     /** About to die of something: also a bad moment to have items land on the ground. */
