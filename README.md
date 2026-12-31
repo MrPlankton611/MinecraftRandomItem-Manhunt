@@ -73,6 +73,16 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - During a fight, border warnings are small and there are no big titles.
 - Sneaking or invisible players are not given away by the effects of their items.
 
+### 🔥 Kill Streaks
+- Kills are announced to everyone from the second one on: **Double Kill**, **Triple Kill**, **Rampage** (4) and **Unstoppable** (5 or more). They count for the whole round.
+- The player with the most kills (at least 2) **glows** and can be seen through walls, until they die or someone overtakes them.
+- When only **two players** are left, everyone is told and the final song plays.
+
+### 📦 Supply Drops
+- Every **3 minutes** a chest falls from the sky near the middle of the border, with **3 epic or legendary items** in it. The first one to get there can take everything.
+- It is announced **30 seconds** before with its coordinates. A **beam of light** marks the place until someone opens the chest.
+- It always lands **inside the border**, also while the border moves: the place is where the border will be by then.
+
 ### 💀 Death & Spectating
 - When a player dies, they become a **spectator** in the game world so they can watch the remaining players.
 - Death drops are **protected** — other players cannot pick up a dead player's items.
@@ -102,8 +112,8 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - **Slow computers**: the effects respect the *Particles* video setting. *Decreased* gets a third of them, *Minimal* none.
 
 ### 🎵 Battle Music (optional)
-- Whoever gets a **mace** or a **netherite sword** starts its song for the whole server. When a player is **hit** with one, everyone hears a random short part instead.
-- There is never more than one song at a time: hits don't interrupt or restart anything, and stay silent until 30 seconds after the last music. A new mace replaces the song of a sword, but not the other way round.
+- Whoever gets a **mace** or a **netherite sword** starts its song for the whole server, and so does a round with only **two players** left. When a player is **hit** with one, everyone hears a random short part instead.
+- There is never more than one song at a time: hits don't interrupt or restart anything, and stay silent until 30 seconds after the last music. A new mace replaces the song of a sword and the final song replaces both, but not the other way round.
 - Put songs you have the rights to into `plugins/McManhuntPlus/music/` as Ogg Vorbis files. The names say when they play and who gets the credit in the chat, which also says that they are used with permission:
 
   | File name | Plays |
@@ -111,6 +121,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
   | `mace - Artist - Title.ogg` | the full song, when someone gets a mace |
   | `mace hit 1 - Artist - Title.ogg`, `mace hit 2 - ...` | the short parts (e.g. 15 seconds), when someone is hit with a mace |
   | `sword - Artist - Title.ogg`, `sword hit 1 - ...` | the same for netherite swords |
+  | `final - Artist - Title.ogg` | the song for the last two players |
 
 - An older `mace_music.ogg` has to be moved there and renamed. The songs become part of the resource pack. Without files, built-in music discs play. The songs are **not** part of this repository.
 
@@ -149,6 +160,8 @@ src/main/
 │   ├── BorderController.java       # Shrinks the border smoothly, then moves it around
 │   ├── HeightLimit.java            # Shrinking maximum height
 │   ├── CombatTracker.java          # Knows who is fighting or in trouble
+│   ├── KillStreaks.java            # Kill announcements, and the leader who glows
+│   ├── SupplyDrops.java            # Chests that fall from the sky
 │   ├── LobbyManager.java           # Lobby rules and event handling (death, PvP, drops, pickups)
 │   ├── LobbyIsland.java            # Builds the floating island
 │   ├── LobbyExtras.java            # Holograms and spinning item display
@@ -160,7 +173,7 @@ src/main/
 │   ├── Rarity.java                 # Rarity of every item
 │   ├── RevealEffects.java          # Effects when an item is handed out
 │   ├── ItemSounds.java             # Sounds for every kind of item
-│   ├── BattleMusic.java            # Music for maces and netherite swords
+│   ├── BattleMusic.java            # Music for maces, netherite swords and the last two players
 │   ├── menu/                       # Boost, tracking and admin menus, lobby hotbar items
 │   ├── EnchantmentUtil.java        # Random and guaranteed enchantments
 │   ├── CraftingListener.java       # Enchantments on crafted spears and maces

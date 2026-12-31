@@ -120,32 +120,12 @@ public class RandomItemTask extends BukkitRunnable {
      */
     public static void giveDrop(McManhunt plugin, Player player, Material mat) {
         Random random = plugin.getRandom();
-        boolean isPotion = (mat == Material.POTION || mat == Material.SPLASH_POTION || mat == Material.LINGERING_POTION);
-
-        ItemStack stack = new ItemStack(isPotion ? Material.SPLASH_POTION : mat);
-        String itemName = formatName(stack.getType().name());
+        ItemStack stack = makeStack(mat, random);
+        boolean isPotion = stack.getType() == Material.SPLASH_POTION;
         boolean stackable = !isPotion && stack.getMaxStackSize() > 1;
-        int total = 1;
-
-        if (isPotion) {
-            PotionType effect = USEFUL_POTIONS[random.nextInt(USEFUL_POTIONS.length)];
-            stack.editMeta(PotionMeta.class, meta -> meta.setBasePotionType(effect));
-            itemName += " (" + formatName(effect.name()) + ")";
-            total = 2;
-        } else if (stackable) {
-            stack.setAmount(switch (mat) {
-                case ENCHANTED_GOLDEN_APPLE -> 1;
-                case GOLDEN_APPLE -> 16;
-                default -> stack.getMaxStackSize();
-            });
-            total = 3 * stack.getAmount();
-        } else if (mat == Material.ELYTRA) {
-            // Elytra are handed out at half durability
-            stack.setDurability((short) (mat.getMaxDurability() / 2));
-        }
-
-        // Give gear random enchantments
-        EnchantmentUtil.applyRandomEnchantments(stack, random);
+        int total = isPotion ? 2 : stackable ? 3 * stack.getAmount() : 1;
+        String itemName = formatName(stack.getType().name());
+        if (isPotion) itemName += " (" + formatName(((PotionMeta) stack.getItemMeta()).getBasePotionType().name()) + ")";
 
         giveToInventory(plugin, player, stack);
         if (isPotion) giveToInventory(plugin, player, stack);
@@ -164,6 +144,28 @@ public class RandomItemTask extends BukkitRunnable {
         }
 
         player.sendMessage("§a§lRandom Item! §r§7You received: §f" + itemName + (total > 1 ? " §7x" + total : ""));
+    }
+
+    /** One stack of the material as the game hands it out: with enchantments, a random effect for potions, and so on. */
+    public static ItemStack makeStack(Material mat, Random random) {
+        boolean isPotion = (mat == Material.POTION || mat == Material.SPLASH_POTION || mat == Material.LINGERING_POTION);
+        ItemStack stack = new ItemStack(isPotion ? Material.SPLASH_POTION : mat);
+        if (isPotion) {
+            PotionType effect = USEFUL_POTIONS[random.nextInt(USEFUL_POTIONS.length)];
+            stack.editMeta(PotionMeta.class, meta -> meta.setBasePotionType(effect));
+        } else if (stack.getMaxStackSize() > 1) {
+            stack.setAmount(switch (mat) {
+                case ENCHANTED_GOLDEN_APPLE -> 1;
+                case GOLDEN_APPLE -> 16;
+                default -> stack.getMaxStackSize();
+            });
+        } else if (mat == Material.ELYTRA) {
+            // Elytra are handed out at half durability
+            stack.setDurability((short) (mat.getMaxDurability() / 2));
+        }
+        // Give gear random enchantments
+        EnchantmentUtil.applyRandomEnchantments(stack, random);
+        return stack;
     }
 
     /** Whatever doesn't fit in the inventory is dropped at the player's feet. */

@@ -169,6 +169,7 @@ public class RandomItemCommand implements CommandExecutor {
 
             // Border starts at 1500x1500, shrinks step by step to 100x100, then drifts around
             plugin.getBorderController().start(world, safeSpawn.getX(), safeSpawn.getZ());
+            plugin.getSupplyDrops().start(world);
 
             // Start the random item task
             task = new RandomItemTask(plugin);

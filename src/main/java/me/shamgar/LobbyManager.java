@@ -48,6 +48,7 @@ public class LobbyManager implements Listener {
     private Location lobbySpawn;
     private Location gameSpawn; // where the current game is taking place
     private Location decidedRound; // gameSpawn of the last round that has a result
+    private Location finalRound; // the round whose last two players were announced
 
     public LobbyManager(McManhunt plugin) {
         this.plugin = plugin;
@@ -240,6 +241,11 @@ public class LobbyManager implements Listener {
             plugin.getLobbyItems().give(player);
             player.showTitle(Title.title(Component.text("§6§l✦ McManhunt+ ✦"), Component.text("§bWaiting for game to start..."), Title.Times.times(ticksToDuration(10), ticksToDuration(60), ticksToDuration(20))));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
+        }
+        // Someone who had lost the connection is back: not only two any more
+        if (inGame && finalRound == gameSpawn && event.getPlayer().getGameMode() == GameMode.SURVIVAL) {
+            finalRound = null;
+            plugin.getBattleMusic().stop(BattleMusic.Theme.FINAL);
         }
         // Ensure the player appears on the scoreboard / roundWins map
         if (plugin != null) {
@@ -477,11 +483,12 @@ public class LobbyManager implements Listener {
     private void checkGameOver(boolean someoneLeft) {
         if (!gameRunning || isDecided()) return;
 
-        Player lastAlive = null;
+        Player lastAlive = null, other = null;
         int aliveCount = 0;
         for (Player p : Bukkit.getOnlinePlayers()) {
             // Two can die at the same moment: the second one is not a spectator yet, but dead
             if (p.getGameMode() == GameMode.SURVIVAL && !p.isDead()) {
+                other = lastAlive;
                 lastAlive = p;
                 aliveCount++;
             }
@@ -492,10 +499,25 @@ public class LobbyManager implements Listener {
             // The round is decided: no more items, whose animation would cover the winner's title
             decidedRound = gameSpawn;
             plugin.getBorderController().stop();
+            plugin.getSupplyDrops().stop();
+            plugin.getBattleMusic().stop();
             plugin.getRandomItemCommand().forceStop();
             plugin.stopCountdown();
             ItemRoll.cancelAll();
             RevealEffects.cleanup();
+        }
+        // Only checked when someone died or left, so there were at least three
+        if (aliveCount == 2 && finalRound != gameSpawn) {
+            finalRound = gameSpawn;
+            plugin.getBattleMusic().got(BattleMusic.Theme.FINAL);
+            // A bit later, so it doesn't cover the title of who just died or got the kill
+            Location round = gameSpawn;
+            String names = "§f" + other.getName() + " §7vs §f" + lastAlive.getName();
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (gameRunning && gameSpawn == round && finalRound == round && !isDecided()) {
+                    plugin.announce("§c§lFINAL TWO", names, Sound.ITEM_GOAT_HORN_SOUND_0, 1f);
+                }
+            }, 50L);
         }
         if (aliveCount == 0) {
             String msg = "§c§l☠ Everyone has died! Game over! ☠";

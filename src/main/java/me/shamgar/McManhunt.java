@@ -12,11 +12,13 @@ import me.shamgar.tasks.PlayerTrackerTask;
 import io.papermc.paper.scoreboard.numbers.NumberFormat;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
@@ -29,6 +31,7 @@ import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 
 import java.io.*;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +70,8 @@ public class McManhunt extends JavaPlugin {
     private ServerPack serverPack;
     private CombatTracker combatTracker;
     private final BorderController borderController = new BorderController(this);
+    private final SupplyDrops supplyDrops = new SupplyDrops(this);
+    private final KillStreaks killStreaks = new KillStreaks(this);
 
     // Protected item tracking: itemEntityUUID -> ProtectedEntry
     private final Map<UUID, ProtectedEntry> protectedItems = new ConcurrentHashMap<>();
@@ -126,7 +131,10 @@ public class McManhunt extends JavaPlugin {
         combatTracker = new CombatTracker();
         Bukkit.getPluginManager().registerEvents(combatTracker, this);
 
-        // Music for maces and netherite swords
+        Bukkit.getPluginManager().registerEvents(supplyDrops, this);
+        Bukkit.getPluginManager().registerEvents(killStreaks, this);
+
+        // Music for maces, netherite swords and the last two players
         battleMusic = new BattleMusic(this);
         Bukkit.getPluginManager().registerEvents(battleMusic, this);
         // The resource pack with the songs and the font of the item roll
@@ -315,6 +323,10 @@ public class McManhunt extends JavaPlugin {
         return borderController;
     }
 
+    public SupplyDrops getSupplyDrops() {
+        return supplyDrops;
+    }
+
     public LobbyManager getLobbyManager() {
         return lobbyManager;
     }
@@ -448,6 +460,8 @@ public class McManhunt extends JavaPlugin {
             playerTrackerTask.stopAll();
         }
         borderController.stop();
+        supplyDrops.stop();
+        killStreaks.clear();
 
         ItemRoll.cancelAll();
         RevealEffects.cleanup();
@@ -463,6 +477,20 @@ public class McManhunt extends JavaPlugin {
         lobbyManager.sendAllToLobby();
         // Delete the finished world and start on the next one
         arenaManager.retire(arena);
+    }
+
+    /** A chat line and a title for everyone. Who is fighting gets no title and only a quiet sound: nobody should lose a fight to it. */
+    public void announce(String title, String subtitle, Sound sound, float pitch) {
+        Title.Times times = Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(250));
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            p.sendMessage(Component.text(title + " " + subtitle));
+            if (combatTracker.isInCombat(p)) {
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.6f, 0.8f);
+                continue;
+            }
+            p.showTitle(Title.title(Component.text(title), Component.text(subtitle), times));
+            p.playSound(p.getLocation(), sound, 1.0f, pitch);
+        }
     }
 
     /**

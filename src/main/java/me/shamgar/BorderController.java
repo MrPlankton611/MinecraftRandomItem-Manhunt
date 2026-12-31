@@ -1,7 +1,6 @@
 package me.shamgar;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -10,7 +9,6 @@ import org.bukkit.WorldBorder;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.time.Duration;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -37,7 +35,7 @@ public class BorderController {
     private BukkitTask task;
     private UUID worldId; // not the World itself, so a deleted round world is never kept in memory
     private double originX, originZ;
-    private double targetX, targetZ;
+    private double targetX, targetZ, nextX, nextZ; // where it drifts to, and after that
     private int stage; // index of the next size
     private int stageTicks; // length of a stage
     private int ticksLeft; // until the next shrink starts
@@ -90,6 +88,26 @@ public class BorderController {
     /** The highest Y a player's feet may be at right now, Double.MAX_VALUE if there is no limit or no round. */
     public double getCeiling() {
         return heightLimit.getCeiling();
+    }
+
+    /** Where the middle of the border will be. Exact, unless it reaches two targets until then. */
+    public Location centerIn(World world, int ticks) {
+        Location center = world.getWorldBorder().getCenter();
+        if (phase != Phase.DRIFT) return center;
+        double way = ticks * DRIFT_PER_TICK;
+        double first = Math.hypot(targetX - center.getX(), targetZ - center.getZ());
+        if (way <= first) return towards(center, targetX, targetZ, way / first);
+        double second = Math.hypot(nextX - targetX, nextZ - targetZ);
+        return towards(new Location(world, targetX, 0, targetZ), nextX, nextZ, Math.min(1, (way - first) / second));
+    }
+
+    private static Location towards(Location from, double x, double z, double part) {
+        return new Location(from.getWorld(), from.getX() + (x - from.getX()) * part, 0, from.getZ() + (z - from.getZ()) * part);
+    }
+
+    /** The size the border has now, or after the shrink that is running or comes next. */
+    public double sizeAfterShrink(World world) {
+        return phase == Phase.WAIT || phase == Phase.SHRINK ? SIZES[stage] : world.getWorldBorder().getSize();
     }
 
     /** Title of the sidebar, showing what the border is doing. */
@@ -161,7 +179,8 @@ public class BorderController {
         // Not at exactly 10 seconds: after a big step a little less than that is left
         if (!warned && ticksLeft <= 200) {
             warned = true;
-            announce("§c§lBORDER SHRINKS", "§fto §c" + size + "x" + size + heightText(world, border, stage) + " §fin " + (ticksLeft + 19) / 20 + " seconds");
+            plugin.announce("§c§lBORDER SHRINKS", "§fto §c" + size + "x" + size + heightText(world, border, stage) + " §fin " + (ticksLeft + 19) / 20 + " seconds",
+                    Sound.ENTITY_WITHER_SPAWN, 0.8f);
         }
         if (ticksLeft % 20 == 0 && ticksLeft <= 200) {
             int seconds = ticksLeft / 20;
@@ -174,9 +193,10 @@ public class BorderController {
     private void startDrift(WorldBorder border) {
         phase = Phase.DRIFT;
         heightLimit.drift();
-        pickTarget(border.getCenter());
+        pickNext(border.getCenter().getX(), border.getCenter().getZ());
+        goToNext();
         int margin = HEIGHT_MARGINS[HEIGHT_MARGINS.length - 1];
-        announce("§c§lTHE BORDER IS MOVING", "§cStay inside!");
+        plugin.announce("§c§lTHE BORDER IS MOVING", "§cStay inside!", Sound.ENTITY_WITHER_SPAWN, 0.8f);
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.sendMessage(Component.text("§cThe world border has reached its minimum size and now starts moving. Stay inside!"));
             if (getCeiling() != Double.MAX_VALUE) {
@@ -193,34 +213,26 @@ public class BorderController {
         double distance = Math.hypot(dx, dz);
         if (distance <= DRIFT_PER_TICK) {
             border.setCenter(targetX, targetZ);
-            pickTarget(border.getCenter());
+            goToNext();
             return;
         }
         double step = DRIFT_PER_TICK / distance;
         border.setCenter(center.getX() + dx * step, center.getZ() + dz * step);
     }
 
-    /** Random point that keeps the whole border inside the starting area, not too close to the current center. */
-    private void pickTarget(Location center) {
+    private void goToNext() {
+        targetX = nextX;
+        targetZ = nextZ;
+        pickNext(targetX, targetZ);
+    }
+
+    /** Random point that keeps the whole border inside the starting area, not too close to the one before. */
+    private void pickNext(double fromX, double fromZ) {
         double reach = (ArenaManager.BORDER_SIZE - MIN_SIZE) / 2;
         ThreadLocalRandom random = ThreadLocalRandom.current();
         do {
-            targetX = originX + random.nextDouble(-reach, reach);
-            targetZ = originZ + random.nextDouble(-reach, reach);
-        } while (Math.hypot(targetX - center.getX(), targetZ - center.getZ()) < MIN_DRIFT_DISTANCE);
-    }
-
-    private void announce(String title, String subtitle) {
-        Title.Times times = Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(250));
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            p.sendMessage(Component.text(title + " " + subtitle));
-            if (plugin.getCombatTracker().isInCombat(p)) {
-                // Small and quiet: nobody should lose a fight to a title across the screen
-                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.6f, 0.8f);
-                continue;
-            }
-            p.showTitle(Title.title(Component.text(title), Component.text(subtitle), times));
-            p.playSound(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, 1.0f, 0.8f);
-        }
+            nextX = originX + random.nextDouble(-reach, reach);
+            nextZ = originZ + random.nextDouble(-reach, reach);
+        } while (Math.hypot(nextX - fromX, nextZ - fromZ) < MIN_DRIFT_DISTANCE);
     }
 }

@@ -32,8 +32,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Music for the whole server: the full song when someone gets a mace or a netherite sword, and a short part of a song
- * when someone hits a player with one. There is never more than one song at a time.
+ * Music for the whole server: the full song when someone gets a mace or a netherite sword or when only two
+ * players are left, and a short part of a song when someone hits a player with one of those weapons. There is never more than one song at a time.
  * The server owner puts the songs in the music folder of the plugin, named like "mace - Artist - Title.ogg" (the full
  * song) and "mace hit 1 - Artist - Title.ogg" (a part); players get them with the resource pack. Whoever doesn't have
  * them hears a music disc instead.
@@ -41,7 +41,8 @@ import java.util.stream.Stream;
 public class BattleMusic implements Listener {
 
     public enum Theme {
-        MACE("pigstep"), SWORD("creator");
+        // In this order: a full song is only replaced by one of a later theme
+        SWORD("creator"), MACE("pigstep"), FINAL("precipice");
 
         private final Sound disc;
         private final List<Song> full = new ArrayList<>(), parts = new ArrayList<>();
@@ -53,7 +54,7 @@ public class BattleMusic implements Listener {
 
     private record Song(Sound sound, Component credit, int ticks) {}
 
-    private static final Pattern NAME = Pattern.compile("(mace|sword)( hit \\d+)? - (.+?) - (.+)\\.ogg");
+    private static final Pattern NAME = Pattern.compile("(mace|sword|final)( hit \\d+)? - (.+?) - (.+)\\.ogg");
 
     /** Silence after a song before a hit can start the next one. */
     private static final int PAUSE = 30 * 20;
@@ -120,9 +121,9 @@ public class BattleMusic implements Listener {
         }
     }
 
-    /** Someone got the weapon: the full song. A song that is already running isn't started again, only a mace replaces the one of a sword. */
+    /** Someone got the weapon, or only two players are left: the full song. A running song isn't started again. */
     public void got(Theme theme) {
-        if (playing != null && playingFull && (playing == theme || playing == Theme.MACE)) return;
+        if (playing != null && playingFull && playing.compareTo(theme) >= 0) return;
         start(theme, true);
     }
 
@@ -164,6 +165,11 @@ public class BattleMusic implements Listener {
         List<Song> others = songs.stream().filter(song -> song != last).toList();
         if (others.isEmpty()) others = songs;
         return others.isEmpty() ? null : others.get(plugin.getRandom().nextInt(others.size()));
+    }
+
+    /** Ends the music if it is this one. */
+    public void stop(Theme theme) {
+        if (playing == theme) stop();
     }
 
     /** Ends the music. The next hit may start it again. */
