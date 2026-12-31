@@ -64,6 +64,7 @@ public class McManhunt extends JavaPlugin {
     private BukkitTask scoreboardTask;
     private LobbyItems lobbyItems;
     private MaceMusic maceMusic;
+    private ServerPack serverPack;
     private CombatTracker combatTracker;
     private final BorderController borderController = new BorderController(this);
 
@@ -127,8 +128,10 @@ public class McManhunt extends JavaPlugin {
 
         // Music for when someone gets a mace
         maceMusic = new MaceMusic(this);
-        Bukkit.getPluginManager().registerEvents(maceMusic, this);
-        maceMusic.enable();
+        // The resource pack with that song and the font of the item roll
+        serverPack = new ServerPack(this);
+        Bukkit.getPluginManager().registerEvents(serverPack, this);
+        serverPack.enable(maceMusic.load());
 
         // Build lobby after a short delay so the world is fully loaded
         Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -234,7 +237,8 @@ public class McManhunt extends JavaPlugin {
     public void onDisable() {
         ItemRoll.cancelAll();
         RevealEffects.cleanup();
-        maceMusic.disable();
+        maceMusic.stop();
+        serverPack.disable();
         lobbyManager.shutdown();
         // Save persistent scores on shutdown
         savePersistentScores();
@@ -300,6 +304,10 @@ public class McManhunt extends JavaPlugin {
 
     public MaceMusic getMaceMusic() {
         return maceMusic;
+    }
+
+    public ServerPack getServerPack() {
+        return serverPack;
     }
 
     public BorderController getBorderController() {

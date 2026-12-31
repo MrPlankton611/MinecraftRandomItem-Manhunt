@@ -1,58 +1,59 @@
-# The texture that stands for each item in the item roll: MATERIAL atlas sprite [tint RRGGBB].
+# The texture that stands for each item in the item roll: MATERIAL atlas sprite [tint RRGGBB] [wN/M] [fN].
 # Taken from the models of the 26.4.1 client. The client multiplies the tint with the texture.
+# w: only the first N of its M columns have something in them. f: it is animated, with N pictures below each other.
 ABANDONED_CAMP_MAP items item/abandoned_camp_map
 ACACIA_BOAT items item/acacia_boat
 ACACIA_BUTTON blocks block/acacia_planks
 ACACIA_CHEST_BOAT items item/acacia_chest_boat
-ACACIA_DOOR items item/acacia_door
+ACACIA_DOOR items item/acacia_door w13/16
 ACACIA_FENCE blocks block/acacia_planks
 ACACIA_FENCE_GATE blocks block/acacia_planks
-ACACIA_HANGING_SIGN items item/acacia_hanging_sign
+ACACIA_HANGING_SIGN items item/acacia_hanging_sign w15/16
 ACACIA_LEAVES blocks block/acacia_leaves 48B518
 ACACIA_LOG blocks block/acacia_log
 ACACIA_PLANKS blocks block/acacia_planks
 ACACIA_PRESSURE_PLATE blocks block/acacia_planks
-ACACIA_SAPLING blocks block/acacia_sapling
+ACACIA_SAPLING blocks block/acacia_sapling w14/16
 ACACIA_SHELF blocks block/acacia_shelf
-ACACIA_SIGN items item/acacia_sign
+ACACIA_SIGN items item/acacia_sign w15/16
 ACACIA_SLAB blocks block/acacia_planks
 ACACIA_STAIRS blocks block/acacia_planks
 ACACIA_TRAPDOOR blocks block/acacia_trapdoor
 ACACIA_WOOD blocks block/acacia_log
-ACTIVATOR_RAIL blocks block/activator_rail
+ACTIVATOR_RAIL blocks block/activator_rail w15/16
 ALLAY_SPAWN_EGG items item/allay_spawn_egg
-ALLIUM blocks block/allium
+ALLIUM blocks block/allium w11/16
 AMETHYST_BLOCK blocks block/amethyst_block
 AMETHYST_CLUSTER blocks block/amethyst_cluster
-AMETHYST_SHARD items item/amethyst_shard
+AMETHYST_SHARD items item/amethyst_shard w14/16
 ANCIENT_DEBRIS blocks block/ancient_debris_side
 ANDESITE blocks block/andesite
 ANDESITE_SLAB blocks block/andesite
 ANDESITE_STAIRS blocks block/andesite
 ANDESITE_WALL blocks block/andesite
-ANGLER_POTTERY_SHERD items item/angler_pottery_sherd
-ANVIL blocks block/anvil_top
-APPLE items item/apple
-ARCHER_POTTERY_SHERD items item/archer_pottery_sherd
-ARMADILLO_SCUTE items item/armadillo_scute
-ARMADILLO_SPAWN_EGG items item/armadillo_spawn_egg
-ARMOR_STAND items item/armor_stand
-ARMS_UP_POTTERY_SHERD items item/arms_up_pottery_sherd
-ARROW items item/arrow
-AXOLOTL_BUCKET items item/axolotl_bucket
+ANGLER_POTTERY_SHERD items item/angler_pottery_sherd w15/16
+ANVIL blocks block/anvil_top w13/16
+APPLE items item/apple w14/16
+ARCHER_POTTERY_SHERD items item/archer_pottery_sherd w15/16
+ARMADILLO_SCUTE items item/armadillo_scute w13/16
+ARMADILLO_SPAWN_EGG items item/armadillo_spawn_egg w14/16
+ARMOR_STAND items item/armor_stand w12/16
+ARMS_UP_POTTERY_SHERD items item/arms_up_pottery_sherd w15/16
+ARROW items item/arrow w15/16
+AXOLOTL_BUCKET items item/axolotl_bucket w14/16
 AXOLOTL_SPAWN_EGG items item/axolotl_spawn_egg
 AZALEA blocks block/azalea_plant
 AZALEA_LEAVES blocks block/azalea_leaves
-AZURE_BLUET blocks block/azure_bluet
-BAKED_POTATO items item/baked_potato
-BAMBOO items item/bamboo
+AZURE_BLUET blocks block/azure_bluet w12/16
+BAKED_POTATO items item/baked_potato w15/16
+BAMBOO items item/bamboo w15/16
 BAMBOO_BLOCK blocks block/bamboo_block
 BAMBOO_BUTTON blocks block/bamboo_planks
 BAMBOO_CHEST_RAFT items item/bamboo_chest_raft
-BAMBOO_DOOR items item/bamboo_door
+BAMBOO_DOOR items item/bamboo_door w13/16
 BAMBOO_FENCE blocks block/bamboo_fence
 BAMBOO_FENCE_GATE blocks block/bamboo_fence_gate
-BAMBOO_HANGING_SIGN items item/bamboo_hanging_sign
+BAMBOO_HANGING_SIGN items item/bamboo_hanging_sign w15/16
 BAMBOO_MOSAIC blocks block/bamboo_mosaic
 BAMBOO_MOSAIC_SLAB blocks block/bamboo_mosaic
 BAMBOO_MOSAIC_STAIRS blocks block/bamboo_mosaic
@@ -60,53 +61,53 @@ BAMBOO_PLANKS blocks block/bamboo_planks
 BAMBOO_PRESSURE_PLATE blocks block/bamboo_planks
 BAMBOO_RAFT items item/bamboo_raft
 BAMBOO_SHELF blocks block/bamboo_shelf
-BAMBOO_SIGN items item/bamboo_sign
+BAMBOO_SIGN items item/bamboo_sign w15/16
 BAMBOO_SLAB blocks block/bamboo_planks
 BAMBOO_STAIRS blocks block/bamboo_planks
 BAMBOO_TRAPDOOR blocks block/bamboo_trapdoor
 BARREL blocks block/barrel_side
-BARRIER items item/barrier
+BARRIER items item/barrier w15/16
 BASALT blocks block/basalt_side
 BAT_SPAWN_EGG items item/bat_spawn_egg
 BEACON blocks block/beacon
 BEDROCK blocks block/bedrock
 BEE_NEST blocks block/bee_nest_front
 BEE_SPAWN_EGG items item/bee_spawn_egg
-BEEF items item/beef
+BEEF items item/beef w15/16
 BEEHIVE blocks block/beehive_front
-BEETROOT items item/beetroot
-BEETROOT_SEEDS items item/beetroot_seeds
-BEETROOT_SOUP items item/beetroot_soup
-BELL items item/bell
-BIG_DRIPLEAF blocks block/big_dripleaf_side
+BEETROOT items item/beetroot w13/16
+BEETROOT_SEEDS items item/beetroot_seeds w14/16
+BEETROOT_SOUP items item/beetroot_soup w14/16
+BELL items item/bell w14/16
+BIG_DRIPLEAF blocks block/big_dripleaf_side w3/16
 BIRCH_BOAT items item/birch_boat
 BIRCH_BUTTON blocks block/birch_planks
 BIRCH_CHEST_BOAT items item/birch_chest_boat
-BIRCH_DOOR items item/birch_door
+BIRCH_DOOR items item/birch_door w13/16
 BIRCH_FENCE blocks block/birch_planks
 BIRCH_FENCE_GATE blocks block/birch_planks
-BIRCH_HANGING_SIGN items item/birch_hanging_sign
+BIRCH_HANGING_SIGN items item/birch_hanging_sign w15/16
 BIRCH_LEAVES blocks block/birch_leaves 80A755
 BIRCH_LOG blocks block/birch_log
 BIRCH_PLANKS blocks block/birch_planks
 BIRCH_PRESSURE_PLATE blocks block/birch_planks
-BIRCH_SAPLING blocks block/birch_sapling
+BIRCH_SAPLING blocks block/birch_sapling w14/16
 BIRCH_SHELF blocks block/birch_shelf
-BIRCH_SIGN items item/birch_sign
+BIRCH_SIGN items item/birch_sign w15/16
 BIRCH_SLAB blocks block/birch_planks
 BIRCH_STAIRS blocks block/birch_planks
 BIRCH_TRAPDOOR blocks block/birch_trapdoor
 BIRCH_WOOD blocks block/birch_log
-BLACK_BANNER map_decorations black_banner
+BLACK_BANNER map_decorations black_banner w7/8
 BLACK_BED blocks block/bed_head_north
-BLACK_BUNDLE items item/black_bundle
-BLACK_CANDLE items item/black_candle
+BLACK_BUNDLE items item/black_bundle w14/16
+BLACK_CANDLE items item/black_candle w12/16
 BLACK_CARPET blocks block/black_wool
 BLACK_CONCRETE blocks block/black_concrete
 BLACK_CONCRETE_POWDER blocks block/black_concrete_powder
 BLACK_CONCRETE_SLAB blocks block/black_concrete
 BLACK_CONCRETE_STAIRS blocks block/black_concrete
-BLACK_CUSHION items item/black_cushion
+BLACK_CUSHION items item/black_cushion w15/16
 BLACK_DYE items item/black_dye
 BLACK_GLAZED_TERRACOTTA blocks block/black_glazed_terracotta
 BLACK_HARNESS items item/black_harness
@@ -121,27 +122,27 @@ BLACKSTONE blocks block/blackstone
 BLACKSTONE_SLAB blocks block/blackstone
 BLACKSTONE_STAIRS blocks block/blackstone
 BLACKSTONE_WALL blocks block/blackstone
-BLADE_POTTERY_SHERD items item/blade_pottery_sherd
+BLADE_POTTERY_SHERD items item/blade_pottery_sherd w15/16
 BLAST_FURNACE blocks block/blast_furnace_front
-BLAZE_POWDER items item/blaze_powder
-BLAZE_ROD items item/blaze_rod
-BLAZE_SPAWN_EGG items item/blaze_spawn_egg
-BLUE_BANNER map_decorations blue_banner
+BLAZE_POWDER items item/blaze_powder w15/16
+BLAZE_ROD items item/blaze_rod w15/16
+BLAZE_SPAWN_EGG items item/blaze_spawn_egg w14/16
+BLUE_BANNER map_decorations blue_banner w7/8
 BLUE_BED blocks block/bed_head_north
-BLUE_BUNDLE items item/blue_bundle
-BLUE_CANDLE items item/blue_candle
+BLUE_BUNDLE items item/blue_bundle w14/16
+BLUE_CANDLE items item/blue_candle w12/16
 BLUE_CARPET blocks block/blue_wool
 BLUE_CONCRETE blocks block/blue_concrete
 BLUE_CONCRETE_POWDER blocks block/blue_concrete_powder
 BLUE_CONCRETE_SLAB blocks block/blue_concrete
 BLUE_CONCRETE_STAIRS blocks block/blue_concrete
-BLUE_CUSHION items item/blue_cushion
+BLUE_CUSHION items item/blue_cushion w15/16
 BLUE_DYE items item/blue_dye
-BLUE_EGG items item/blue_egg
+BLUE_EGG items item/blue_egg w13/16
 BLUE_GLAZED_TERRACOTTA blocks block/blue_glazed_terracotta
 BLUE_HARNESS items item/blue_harness
 BLUE_ICE blocks block/blue_ice
-BLUE_ORCHID blocks block/blue_orchid
+BLUE_ORCHID blocks block/blue_orchid w15/16
 BLUE_SHULKER_BOX blocks block/blue_shulker_box
 BLUE_STAINED_GLASS blocks block/blue_stained_glass
 BLUE_STAINED_GLASS_PANE blocks block/blue_stained_glass
@@ -149,45 +150,45 @@ BLUE_TERRACOTTA blocks block/blue_terracotta
 BLUE_WOOL blocks block/blue_wool
 BLUE_WOOL_SLAB blocks block/blue_wool
 BLUE_WOOL_STAIRS blocks block/blue_wool
-BOGGED_SPAWN_EGG items item/bogged_spawn_egg
+BOGGED_SPAWN_EGG items item/bogged_spawn_egg w15/16
 BOLT_ARMOR_TRIM_SMITHING_TEMPLATE items item/bolt_armor_trim_smithing_template
 BONE items item/bone
 BONE_BLOCK blocks block/bone_block_side
-BONE_MEAL items item/bone_meal
+BONE_MEAL items item/bone_meal w15/16
 BOOK items item/book
 BOOKSHELF blocks block/bookshelf
-BORDURE_INDENTED_BANNER_PATTERN items item/bordure_indented_banner_pattern
+BORDURE_INDENTED_BANNER_PATTERN items item/bordure_indented_banner_pattern w15/16
 BOW items item/bow
-BOWL items item/bowl
+BOWL items item/bowl w14/16
 BRAIN_CORAL blocks block/brain_coral
 BRAIN_CORAL_BLOCK blocks block/brain_coral_block
 BRAIN_CORAL_FAN blocks block/brain_coral_fan
-BREAD items item/bread
-BREEZE_ROD items item/breeze_rod
-BREEZE_SPAWN_EGG items item/breeze_spawn_egg
-BREWER_POTTERY_SHERD items item/brewer_pottery_sherd
-BREWING_STAND items item/brewing_stand
+BREAD items item/bread w15/16
+BREEZE_ROD items item/breeze_rod w15/16
+BREEZE_SPAWN_EGG items item/breeze_spawn_egg w15/16
+BREWER_POTTERY_SHERD items item/brewer_pottery_sherd w15/16
+BREWING_STAND items item/brewing_stand w14/16
 BRICK items item/brick
 BRICK_SLAB blocks block/bricks
 BRICK_STAIRS blocks block/bricks
 BRICK_WALL blocks block/bricks
 BRICKS blocks block/bricks
 BRITTLE_ICE blocks block/brittle_ice_0
-BROWN_BANNER map_decorations brown_banner
+BROWN_BANNER map_decorations brown_banner w7/8
 BROWN_BED blocks block/bed_head_north
-BROWN_BUNDLE items item/brown_bundle
-BROWN_CANDLE items item/brown_candle
+BROWN_BUNDLE items item/brown_bundle w14/16
+BROWN_CANDLE items item/brown_candle w12/16
 BROWN_CARPET blocks block/brown_wool
 BROWN_CONCRETE blocks block/brown_concrete
 BROWN_CONCRETE_POWDER blocks block/brown_concrete_powder
 BROWN_CONCRETE_SLAB blocks block/brown_concrete
 BROWN_CONCRETE_STAIRS blocks block/brown_concrete
-BROWN_CUSHION items item/brown_cushion
+BROWN_CUSHION items item/brown_cushion w15/16
 BROWN_DYE items item/brown_dye
-BROWN_EGG items item/brown_egg
+BROWN_EGG items item/brown_egg w13/16
 BROWN_GLAZED_TERRACOTTA blocks block/brown_glazed_terracotta
 BROWN_HARNESS items item/brown_harness
-BROWN_MUSHROOM blocks block/brown_mushroom
+BROWN_MUSHROOM blocks block/brown_mushroom w12/16
 BROWN_MUSHROOM_BLOCK blocks block/brown_mushroom_block
 BROWN_SHULKER_BOX blocks block/brown_shulker_box
 BROWN_STAINED_GLASS blocks block/brown_stained_glass
@@ -196,21 +197,21 @@ BROWN_TERRACOTTA blocks block/brown_terracotta
 BROWN_WOOL blocks block/brown_wool
 BROWN_WOOL_SLAB blocks block/brown_wool
 BROWN_WOOL_STAIRS blocks block/brown_wool
-BRUSH items item/brush
+BRUSH items item/brush w15/16
 BUBBLE_CORAL blocks block/bubble_coral
 BUBBLE_CORAL_BLOCK blocks block/bubble_coral_block
 BUBBLE_CORAL_FAN blocks block/bubble_coral_fan
-BUCKET items item/bucket
+BUCKET items item/bucket w14/16
 BUDDING_AMETHYST blocks block/budding_amethyst
-BUNDLE items item/bundle
+BUNDLE items item/bundle w14/16
 BURIED_ANCIENT_CITY_MAP items item/buried_ancient_city_map
 BURIED_MINESHAFT_MAP items item/buried_mineshaft_map
 BURIED_TREASURE_MAP items item/buried_treasure_map
 BURIED_TRIAL_CHAMBERS_MAP items item/buried_trial_chambers_map
-BURN_POTTERY_SHERD items item/burn_pottery_sherd
+BURN_POTTERY_SHERD items item/burn_pottery_sherd w15/16
 BUSH blocks block/bush 7CBD6B
 CACTUS blocks block/cactus_side
-CACTUS_FLOWER blocks block/cactus_flower
+CACTUS_FLOWER blocks block/cactus_flower w15/16
 CAKE items item/cake
 CALCITE blocks block/calcite
 CALCITE_PILLAR blocks block/calcite_pillar_side
@@ -220,44 +221,44 @@ CALCITE_WALL blocks block/calcite
 CALIBRATED_SCULK_SENSOR blocks block/sculk_sensor_side
 CAMEL_HUSK_SPAWN_EGG items item/camel_husk_spawn_egg
 CAMEL_SPAWN_EGG items item/camel_spawn_egg
-CAMPFIRE items item/campfire
-CANDLE items item/candle
+CAMPFIRE items item/campfire w15/16
+CANDLE items item/candle w12/16
 CARROT items item/carrot
-CARROT_ON_A_STICK items item/carrot_on_a_stick
+CARROT_ON_A_STICK items item/carrot_on_a_stick w15/16
 CARTOGRAPHY_TABLE blocks block/cartography_table_side3
 CARVED_PUMPKIN blocks block/carved_pumpkin
-CAT_SPAWN_EGG items item/cat_spawn_egg
-CAULDRON items item/cauldron
+CAT_SPAWN_EGG items item/cat_spawn_egg w13/16
+CAULDRON items item/cauldron w13/16
 CAVE_SPIDER_SPAWN_EGG items item/cave_spider_spawn_egg
-CHAIN_COMMAND_BLOCK blocks block/chain_command_block_front
-CHAINMAIL_BOOTS items item/chainmail_boots
-CHAINMAIL_CHESTPLATE items item/chainmail_chestplate
-CHAINMAIL_HELMET items item/chainmail_helmet
-CHAINMAIL_LEGGINGS items item/chainmail_leggings
-CHARCOAL items item/charcoal
+CHAIN_COMMAND_BLOCK blocks block/chain_command_block_front f4
+CHAINMAIL_BOOTS items item/chainmail_boots w15/16
+CHAINMAIL_CHESTPLATE items item/chainmail_chestplate w15/16
+CHAINMAIL_HELMET items item/chainmail_helmet w13/16
+CHAINMAIL_LEGGINGS items item/chainmail_leggings w13/16
+CHARCOAL items item/charcoal w15/16
 CHERRY_BOAT items item/cherry_boat
 CHERRY_BUTTON blocks block/cherry_planks
 CHERRY_CHEST_BOAT items item/cherry_chest_boat
-CHERRY_DOOR items item/cherry_door
+CHERRY_DOOR items item/cherry_door w13/16
 CHERRY_FENCE blocks block/cherry_planks
 CHERRY_FENCE_GATE blocks block/cherry_planks
-CHERRY_HANGING_SIGN items item/cherry_hanging_sign
+CHERRY_HANGING_SIGN items item/cherry_hanging_sign w15/16
 CHERRY_LEAVES blocks block/cherry_leaves
 CHERRY_LOG blocks block/cherry_log
 CHERRY_PLANKS blocks block/cherry_planks
 CHERRY_PRESSURE_PLATE blocks block/cherry_planks
-CHERRY_SAPLING blocks block/cherry_sapling
+CHERRY_SAPLING blocks block/cherry_sapling w15/16
 CHERRY_SHELF blocks block/cherry_shelf
-CHERRY_SIGN items item/cherry_sign
+CHERRY_SIGN items item/cherry_sign w15/16
 CHERRY_SLAB blocks block/cherry_planks
 CHERRY_STAIRS blocks block/cherry_planks
 CHERRY_TRAPDOOR blocks block/cherry_trapdoor
 CHERRY_WOOD blocks block/cherry_log
 CHEST items item/oak_chest_boat
-CHEST_MINECART items item/chest_minecart
-CHICKEN items item/chicken
-CHICKEN_SPAWN_EGG items item/chicken_spawn_egg
-CHIPPED_ANVIL blocks block/chipped_anvil_top
+CHEST_MINECART items item/chest_minecart w15/16
+CHICKEN items item/chicken w15/16
+CHICKEN_SPAWN_EGG items item/chicken_spawn_egg w13/16
+CHIPPED_ANVIL blocks block/chipped_anvil_top w13/16
 CHISELED_BOOKSHELF blocks block/chiseled_bookshelf_empty
 CHISELED_CINNABAR blocks block/chiseled_cinnabar
 CHISELED_COPPER blocks block/chiseled_copper
@@ -275,7 +276,7 @@ CHISELED_SULFUR blocks block/chiseled_sulfur
 CHISELED_TUFF blocks block/chiseled_tuff
 CHISELED_TUFF_BRICKS blocks block/chiseled_tuff_bricks
 CHORUS_FLOWER blocks block/chorus_flower
-CHORUS_FRUIT items item/chorus_fruit
+CHORUS_FRUIT items item/chorus_fruit w15/16
 CHORUS_PLANT blocks block/chorus_plant
 CINNABAR blocks block/cinnabar
 CINNABAR_BRICK_SLAB blocks block/cinnabar_bricks
@@ -286,10 +287,10 @@ CINNABAR_SLAB blocks block/cinnabar
 CINNABAR_STAIRS blocks block/cinnabar
 CINNABAR_WALL blocks block/cinnabar
 CLAY blocks block/clay
-CLAY_BALL items item/clay_ball
-CLOCK items item/clock_00
-CLOSED_EYEBLOSSOM blocks block/closed_eyeblossom
-COAL items item/coal
+CLAY_BALL items item/clay_ball w14/16
+CLOCK items item/clock_00 w15/16
+CLOSED_EYEBLOSSOM blocks block/closed_eyeblossom w12/16
+COAL items item/coal w15/16
 COAL_BLOCK blocks block/coal_block
 COAL_ORE blocks block/coal_ore
 COARSE_DIRT blocks block/coarse_dirt
@@ -303,53 +304,53 @@ COBBLESTONE_SLAB blocks block/cobblestone
 COBBLESTONE_STAIRS blocks block/cobblestone
 COBBLESTONE_WALL blocks block/cobblestone
 COBWEB blocks block/cobweb
-COCOA_BEANS items item/cocoa_beans
-COD items item/cod
-COD_BUCKET items item/cod_bucket
-COD_SPAWN_EGG items item/cod_spawn_egg
-COMMAND_BLOCK blocks block/command_block_front
-COMMAND_BLOCK_MINECART items item/command_block_minecart
-COMPARATOR items item/comparator
-COMPASS items item/compass_16
+COCOA_BEANS items item/cocoa_beans w14/16
+COD items item/cod w15/16
+COD_BUCKET items item/cod_bucket w14/16
+COD_SPAWN_EGG items item/cod_spawn_egg w15/16
+COMMAND_BLOCK blocks block/command_block_front f4
+COMMAND_BLOCK_MINECART items item/command_block_minecart w15/16
+COMPARATOR items item/comparator w14/16
+COMPASS items item/compass_16 w15/16
 COMPOSTER blocks block/composter_side
-CONDUIT gui mob_effect/conduit_power
-COOKED_BEEF items item/cooked_beef
-COOKED_CHICKEN items item/cooked_chicken
-COOKED_COD items item/cooked_cod
-COOKED_MUTTON items item/cooked_mutton
-COOKED_PORKCHOP items item/cooked_porkchop
+CONDUIT gui mob_effect/conduit_power w16/18
+COOKED_BEEF items item/cooked_beef w15/16
+COOKED_CHICKEN items item/cooked_chicken w15/16
+COOKED_COD items item/cooked_cod w15/16
+COOKED_MUTTON items item/cooked_mutton w14/16
+COOKED_PORKCHOP items item/cooked_porkchop w15/16
 COOKED_RABBIT items item/cooked_rabbit
-COOKED_SALMON items item/cooked_salmon
-COOKIE items item/cookie
-COPPER_AXE items item/copper_axe
+COOKED_SALMON items item/cooked_salmon w15/16
+COOKIE items item/cookie w15/16
+COPPER_AXE items item/copper_axe w14/16
 COPPER_BARS blocks block/copper_bars
 COPPER_BLOCK blocks block/copper_block
-COPPER_BOOTS items item/copper_boots
+COPPER_BOOTS items item/copper_boots w15/16
 COPPER_BULB blocks block/copper_bulb
-COPPER_CHAIN items item/copper_chain
+COPPER_CHAIN items item/copper_chain w9/16
 COPPER_CHEST items item/oak_chest_boat FFA070
-COPPER_CHESTPLATE items item/copper_chestplate
-COPPER_DOOR items item/copper_door
-COPPER_GOLEM_SPAWN_EGG items item/copper_golem_spawn_egg
-COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+COPPER_CHESTPLATE items item/copper_chestplate w15/16
+COPPER_DOOR items item/copper_door w13/16
+COPPER_GOLEM_SPAWN_EGG items item/copper_golem_spawn_egg w13/16
+COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 COPPER_GRATE blocks block/copper_grate
-COPPER_HELMET items item/copper_helmet
-COPPER_HOE items item/copper_hoe
-COPPER_HORSE_ARMOR items item/copper_horse_armor
+COPPER_HELMET items item/copper_helmet w13/16
+COPPER_HOE items item/copper_hoe w14/16
+COPPER_HORSE_ARMOR items item/copper_horse_armor w15/16
 COPPER_INGOT items item/copper_ingot
-COPPER_LANTERN items item/copper_lantern
-COPPER_LEGGINGS items item/copper_leggings
+COPPER_LANTERN items item/copper_lantern w11/16
+COPPER_LEGGINGS items item/copper_leggings w13/16
 COPPER_NAUTILUS_ARMOR items item/copper_nautilus_armor
-COPPER_NUGGET items item/copper_nugget
+COPPER_NUGGET items item/copper_nugget w11/16
 COPPER_ORE blocks block/copper_ore
-COPPER_PICKAXE items item/copper_pickaxe
-COPPER_SHOVEL items item/copper_shovel
+COPPER_PICKAXE items item/copper_pickaxe w15/16
+COPPER_SHOVEL items item/copper_shovel w15/16
 COPPER_SPEAR items item/copper_spear_in_hand
 COPPER_SWORD items item/copper_sword
-COPPER_TORCH blocks block/copper_torch
+COPPER_TORCH blocks block/copper_torch w9/16
 COPPER_TRAPDOOR blocks block/copper_trapdoor
-CORNFLOWER blocks block/cornflower
-COW_SPAWN_EGG items item/cow_spawn_egg
+CORNFLOWER blocks block/cornflower w11/16
+COW_SPAWN_EGG items item/cow_spawn_egg w15/16
 CRACKED_DEEPSLATE_BRICKS blocks block/cracked_deepslate_bricks
 CRACKED_DEEPSLATE_TILES blocks block/cracked_deepslate_tiles
 CRACKED_NETHER_BRICKS blocks block/cracked_nether_bricks
@@ -359,25 +360,25 @@ CRAFTER blocks block/crafter_north
 CRAFTING_TABLE blocks block/crafting_table_front
 CREAKING_HEART blocks block/creaking_heart
 CREAKING_SPAWN_EGG items item/creaking_spawn_egg
-CREEPER_BANNER_PATTERN items item/creeper_banner_pattern
-CREEPER_HEAD items item/creeper_spawn_egg
-CREEPER_SPAWN_EGG items item/creeper_spawn_egg
+CREEPER_BANNER_PATTERN items item/creeper_banner_pattern w15/16
+CREEPER_HEAD items item/creeper_spawn_egg w14/16
+CREEPER_SPAWN_EGG items item/creeper_spawn_egg w14/16
 CRIMSON_BUTTON blocks block/crimson_planks
-CRIMSON_DOOR items item/crimson_door
+CRIMSON_DOOR items item/crimson_door w13/16
 CRIMSON_FENCE blocks block/crimson_planks
 CRIMSON_FENCE_GATE blocks block/crimson_planks
-CRIMSON_FUNGUS blocks block/crimson_fungus
-CRIMSON_HANGING_SIGN items item/crimson_hanging_sign
-CRIMSON_HYPHAE blocks block/crimson_stem
+CRIMSON_FUNGUS blocks block/crimson_fungus w13/16
+CRIMSON_HANGING_SIGN items item/crimson_hanging_sign w15/16
+CRIMSON_HYPHAE blocks block/crimson_stem f5
 CRIMSON_NYLIUM blocks block/crimson_nylium_side
 CRIMSON_PLANKS blocks block/crimson_planks
 CRIMSON_PRESSURE_PLATE blocks block/crimson_planks
-CRIMSON_ROOTS blocks block/crimson_roots
+CRIMSON_ROOTS blocks block/crimson_roots w15/16
 CRIMSON_SHELF blocks block/crimson_shelf
-CRIMSON_SIGN items item/crimson_sign
+CRIMSON_SIGN items item/crimson_sign w15/16
 CRIMSON_SLAB blocks block/crimson_planks
 CRIMSON_STAIRS blocks block/crimson_planks
-CRIMSON_STEM blocks block/crimson_stem
+CRIMSON_STEM blocks block/crimson_stem f5
 CRIMSON_TRAPDOOR blocks block/crimson_trapdoor
 CROSSBOW items item/crossbow_standby
 CRYING_OBSIDIAN blocks block/crying_obsidian
@@ -388,16 +389,16 @@ CUT_RED_SANDSTONE blocks block/cut_red_sandstone
 CUT_RED_SANDSTONE_SLAB blocks block/cut_red_sandstone
 CUT_SANDSTONE blocks block/cut_sandstone
 CUT_SANDSTONE_SLAB blocks block/cut_sandstone
-CYAN_BANNER map_decorations cyan_banner
+CYAN_BANNER map_decorations cyan_banner w7/8
 CYAN_BED blocks block/bed_head_north
-CYAN_BUNDLE items item/cyan_bundle
-CYAN_CANDLE items item/cyan_candle
+CYAN_BUNDLE items item/cyan_bundle w14/16
+CYAN_CANDLE items item/cyan_candle w12/16
 CYAN_CARPET blocks block/cyan_wool
 CYAN_CONCRETE blocks block/cyan_concrete
 CYAN_CONCRETE_POWDER blocks block/cyan_concrete_powder
 CYAN_CONCRETE_SLAB blocks block/cyan_concrete
 CYAN_CONCRETE_STAIRS blocks block/cyan_concrete
-CYAN_CUSHION items item/cyan_cushion
+CYAN_CUSHION items item/cyan_cushion w15/16
 CYAN_DYE items item/cyan_dye
 CYAN_GLAZED_TERRACOTTA blocks block/cyan_glazed_terracotta
 CYAN_HARNESS items item/cyan_harness
@@ -408,23 +409,23 @@ CYAN_TERRACOTTA blocks block/cyan_terracotta
 CYAN_WOOL blocks block/cyan_wool
 CYAN_WOOL_SLAB blocks block/cyan_wool
 CYAN_WOOL_STAIRS blocks block/cyan_wool
-DAMAGED_ANVIL blocks block/damaged_anvil_top
-DANDELION blocks block/dandelion
-DANGER_POTTERY_SHERD items item/danger_pottery_sherd
+DAMAGED_ANVIL blocks block/damaged_anvil_top w13/16
+DANDELION blocks block/dandelion w11/16
+DANGER_POTTERY_SHERD items item/danger_pottery_sherd w15/16
 DARK_OAK_BOAT items item/dark_oak_boat
 DARK_OAK_BUTTON blocks block/dark_oak_planks
 DARK_OAK_CHEST_BOAT items item/dark_oak_chest_boat
-DARK_OAK_DOOR items item/dark_oak_door
+DARK_OAK_DOOR items item/dark_oak_door w13/16
 DARK_OAK_FENCE blocks block/dark_oak_planks
 DARK_OAK_FENCE_GATE blocks block/dark_oak_planks
-DARK_OAK_HANGING_SIGN items item/dark_oak_hanging_sign
+DARK_OAK_HANGING_SIGN items item/dark_oak_hanging_sign w15/16
 DARK_OAK_LEAVES blocks block/dark_oak_leaves 48B518
 DARK_OAK_LOG blocks block/dark_oak_log
 DARK_OAK_PLANKS blocks block/dark_oak_planks
 DARK_OAK_PRESSURE_PLATE blocks block/dark_oak_planks
-DARK_OAK_SAPLING blocks block/dark_oak_sapling
+DARK_OAK_SAPLING blocks block/dark_oak_sapling w15/16
 DARK_OAK_SHELF blocks block/dark_oak_shelf
-DARK_OAK_SIGN items item/dark_oak_sign
+DARK_OAK_SIGN items item/dark_oak_sign w15/16
 DARK_OAK_SLAB blocks block/dark_oak_planks
 DARK_OAK_STAIRS blocks block/dark_oak_planks
 DARK_OAK_TRAPDOOR blocks block/dark_oak_trapdoor
@@ -439,18 +440,18 @@ DEAD_BRAIN_CORAL_FAN blocks block/dead_brain_coral_fan
 DEAD_BUBBLE_CORAL blocks block/dead_bubble_coral
 DEAD_BUBBLE_CORAL_BLOCK blocks block/dead_bubble_coral_block
 DEAD_BUBBLE_CORAL_FAN blocks block/dead_bubble_coral_fan
-DEAD_BUSH blocks block/dead_bush
+DEAD_BUSH blocks block/dead_bush w15/16
 DEAD_FIRE_CORAL blocks block/dead_fire_coral
 DEAD_FIRE_CORAL_BLOCK blocks block/dead_fire_coral_block
 DEAD_FIRE_CORAL_FAN blocks block/dead_fire_coral_fan
-DEAD_HORN_CORAL blocks block/dead_horn_coral
+DEAD_HORN_CORAL blocks block/dead_horn_coral w15/16
 DEAD_HORN_CORAL_BLOCK blocks block/dead_horn_coral_block
 DEAD_HORN_CORAL_FAN blocks block/dead_horn_coral_fan
 DEAD_TUBE_CORAL blocks block/dead_tube_coral
 DEAD_TUBE_CORAL_BLOCK blocks block/dead_tube_coral_block
 DEAD_TUBE_CORAL_FAN blocks block/dead_tube_coral_fan
-DEBUG_STICK items item/stick
-DECORATED_POT items item/flower_pot
+DEBUG_STICK items item/stick w15/16
+DECORATED_POT items item/flower_pot w13/16
 DEEPSLATE blocks block/deepslate
 DEEPSLATE_BRICK_SLAB blocks block/deepslate_bricks
 DEEPSLATE_BRICK_STAIRS blocks block/deepslate_bricks
@@ -470,20 +471,20 @@ DEEPSLATE_TILE_WALL blocks block/deepslate_tiles
 DEEPSLATE_TILES blocks block/deepslate_tiles
 DESERT_PYRAMID_MAP items item/desert_pyramid_map
 DESERT_VILLAGE_MAP items item/desert_village_map
-DETECTOR_RAIL blocks block/detector_rail
-DIAMOND items item/diamond
-DIAMOND_AXE items item/diamond_axe
+DETECTOR_RAIL blocks block/detector_rail w15/16
+DIAMOND items item/diamond w14/16
+DIAMOND_AXE items item/diamond_axe w14/16
 DIAMOND_BLOCK blocks block/diamond_block
-DIAMOND_BOOTS items item/diamond_boots
-DIAMOND_CHESTPLATE items item/diamond_chestplate
-DIAMOND_HELMET items item/diamond_helmet
-DIAMOND_HOE items item/diamond_hoe
-DIAMOND_HORSE_ARMOR items item/diamond_horse_armor
-DIAMOND_LEGGINGS items item/diamond_leggings
+DIAMOND_BOOTS items item/diamond_boots w15/16
+DIAMOND_CHESTPLATE items item/diamond_chestplate w15/16
+DIAMOND_HELMET items item/diamond_helmet w13/16
+DIAMOND_HOE items item/diamond_hoe w14/16
+DIAMOND_HORSE_ARMOR items item/diamond_horse_armor w15/16
+DIAMOND_LEGGINGS items item/diamond_leggings w13/16
 DIAMOND_NAUTILUS_ARMOR items item/diamond_nautilus_armor
 DIAMOND_ORE blocks block/diamond_ore
-DIAMOND_PICKAXE items item/diamond_pickaxe
-DIAMOND_SHOVEL items item/diamond_shovel
+DIAMOND_PICKAXE items item/diamond_pickaxe w15/16
+DIAMOND_SHOVEL items item/diamond_shovel w15/16
 DIAMOND_SPEAR items item/diamond_spear_in_hand
 DIAMOND_SWORD items item/diamond_sword
 DIORITE blocks block/diorite
@@ -492,128 +493,128 @@ DIORITE_STAIRS blocks block/diorite
 DIORITE_WALL blocks block/diorite
 DIRT blocks block/dirt
 DIRT_PATH blocks block/dirt_path_side
-DISC_FRAGMENT_5 items item/disc_fragment_5
+DISC_FRAGMENT_5 items item/disc_fragment_5 w12/16
 DISPENSER blocks block/dispenser_front
 DOLPHIN_SPAWN_EGG items item/dolphin_spawn_egg
-DONKEY_SPAWN_EGG items item/donkey_spawn_egg
-DRAGON_BREATH items item/dragon_breath
+DONKEY_SPAWN_EGG items item/donkey_spawn_egg w15/16
+DRAGON_BREATH items item/dragon_breath w13/16
 DRAGON_EGG blocks block/dragon_egg
-DRAGON_HEAD items item/ender_dragon_spawn_egg
+DRAGON_HEAD items item/ender_dragon_spawn_egg w15/16
 DRIED_GHAST blocks block/dried_ghast_hydration_0_north
 DRIED_KELP items item/dried_kelp
 DRIED_KELP_BLOCK blocks block/dried_kelp_side
 DRIPSTONE_BLOCK blocks block/dripstone_block
 DROPPER blocks block/dropper_front
-DROWNED_SPAWN_EGG items item/drowned_spawn_egg
+DROWNED_SPAWN_EGG items item/drowned_spawn_egg w14/16
 DUNE_ARMOR_TRIM_SMITHING_TEMPLATE items item/dune_armor_trim_smithing_template
-ECHO_SHARD items item/echo_shard
-EGG items item/egg
+ECHO_SHARD items item/echo_shard w15/16
+EGG items item/egg w13/16
 ELDER_GUARDIAN_SPAWN_EGG items item/elder_guardian_spawn_egg
-ELYTRA items item/elytra
-EMERALD items item/emerald
+ELYTRA items item/elytra w15/16
+EMERALD items item/emerald w13/16
 EMERALD_BLOCK blocks block/emerald_block
 EMERALD_ORE blocks block/emerald_ore
 ENCHANTED_BOOK items item/enchanted_book
-ENCHANTED_GOLDEN_APPLE items item/golden_apple FF9CFF
+ENCHANTED_GOLDEN_APPLE items item/golden_apple FF9CFF w14/16
 ENCHANTING_TABLE blocks block/enchanting_table_top
-END_CRYSTAL items item/end_crystal
+END_CRYSTAL items item/end_crystal w15/16
 END_PORTAL_FRAME blocks block/end_portal_frame_side
-END_ROD blocks block/end_rod
+END_ROD blocks block/end_rod w6/16
 END_STONE blocks block/end_stone
 END_STONE_BRICK_SLAB blocks block/end_stone_bricks
 END_STONE_BRICK_STAIRS blocks block/end_stone_bricks
 END_STONE_BRICK_WALL blocks block/end_stone_bricks
 END_STONE_BRICKS blocks block/end_stone_bricks
 ENDER_CHEST items item/oak_chest_boat 4FA3A8
-ENDER_DRAGON_SPAWN_EGG items item/ender_dragon_spawn_egg
-ENDER_EYE items item/ender_eye
-ENDER_PEARL items item/ender_pearl
-ENDERMAN_SPAWN_EGG items item/enderman_spawn_egg
-ENDERMITE_SPAWN_EGG items item/endermite_spawn_egg
-EVOKER_SPAWN_EGG items item/evoker_spawn_egg
-EXPERIENCE_BOTTLE items item/experience_bottle
-EXPLORER_POTTERY_SHERD items item/explorer_pottery_sherd
+ENDER_DRAGON_SPAWN_EGG items item/ender_dragon_spawn_egg w15/16
+ENDER_EYE items item/ender_eye w15/16
+ENDER_PEARL items item/ender_pearl w15/16
+ENDERMAN_SPAWN_EGG items item/enderman_spawn_egg w15/16
+ENDERMITE_SPAWN_EGG items item/endermite_spawn_egg w13/16
+EVOKER_SPAWN_EGG items item/evoker_spawn_egg w14/16
+EXPERIENCE_BOTTLE items item/experience_bottle w14/16
+EXPLORER_POTTERY_SHERD items item/explorer_pottery_sherd w15/16
 EXPOSED_CHISELED_COPPER blocks block/exposed_chiseled_copper
 EXPOSED_COPPER blocks block/exposed_copper
 EXPOSED_COPPER_BARS blocks block/exposed_copper_bars
 EXPOSED_COPPER_BULB blocks block/exposed_copper_bulb
-EXPOSED_COPPER_CHAIN items item/exposed_copper_chain
+EXPOSED_COPPER_CHAIN items item/exposed_copper_chain w9/16
 EXPOSED_COPPER_CHEST items item/oak_chest_boat FFA070
-EXPOSED_COPPER_DOOR items item/exposed_copper_door
-EXPOSED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+EXPOSED_COPPER_DOOR items item/exposed_copper_door w13/16
+EXPOSED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 EXPOSED_COPPER_GRATE blocks block/exposed_copper_grate
-EXPOSED_COPPER_LANTERN items item/exposed_copper_lantern
+EXPOSED_COPPER_LANTERN items item/exposed_copper_lantern w11/16
 EXPOSED_COPPER_TRAPDOOR blocks block/exposed_copper_trapdoor
 EXPOSED_CUT_COPPER blocks block/exposed_cut_copper
 EXPOSED_CUT_COPPER_SLAB blocks block/exposed_cut_copper
 EXPOSED_CUT_COPPER_STAIRS blocks block/exposed_cut_copper
-EXPOSED_LIGHTNING_ROD blocks block/exposed_lightning_rod
+EXPOSED_LIGHTNING_ROD blocks block/exposed_lightning_rod w4/16
 EYE_ARMOR_TRIM_SMITHING_TEMPLATE items item/eye_armor_trim_smithing_template
 FARMLAND blocks block/dirt
-FEATHER items item/feather
-FERMENTED_SPIDER_EYE items item/fermented_spider_eye
-FERN blocks block/fern 7CBD6B
-FIELD_MASONED_BANNER_PATTERN items item/field_masoned_banner_pattern
+FEATHER items item/feather w15/16
+FERMENTED_SPIDER_EYE items item/fermented_spider_eye w14/16
+FERN blocks block/fern 7CBD6B w15/16
+FIELD_MASONED_BANNER_PATTERN items item/field_masoned_banner_pattern w15/16
 FILLED_MAP items item/filled_map
-FIRE_CHARGE items item/fire_charge
+FIRE_CHARGE items item/fire_charge w14/16
 FIRE_CORAL blocks block/fire_coral
 FIRE_CORAL_BLOCK blocks block/fire_coral_block
 FIRE_CORAL_FAN blocks block/fire_coral_fan
 FIREFLY_BUSH items item/firefly_bush
-FIREWORK_ROCKET items item/firework_rocket
-FIREWORK_STAR items item/firework_star
-FISHING_ROD items item/fishing_rod
+FIREWORK_ROCKET items item/firework_rocket w14/16
+FIREWORK_STAR items item/firework_star w14/16
+FISHING_ROD items item/fishing_rod w15/16
 FLETCHING_TABLE blocks block/fletching_table_front
-FLINT items item/flint
-FLINT_AND_STEEL items item/flint_and_steel
+FLINT items item/flint w15/16
+FLINT_AND_STEEL items item/flint_and_steel w15/16
 FLOW_ARMOR_TRIM_SMITHING_TEMPLATE items item/flow_armor_trim_smithing_template
-FLOW_BANNER_PATTERN items item/flow_banner_pattern
-FLOW_POTTERY_SHERD items item/flow_pottery_sherd
-FLOWER_BANNER_PATTERN items item/flower_banner_pattern
-FLOWER_POT items item/flower_pot
+FLOW_BANNER_PATTERN items item/flow_banner_pattern w15/16
+FLOW_POTTERY_SHERD items item/flow_pottery_sherd w15/16
+FLOWER_BANNER_PATTERN items item/flower_banner_pattern w15/16
+FLOWER_POT items item/flower_pot w13/16
 FLOWERING_AZALEA blocks block/azalea_plant
 FLOWERING_AZALEA_LEAVES blocks block/flowering_azalea_leaves
-FOX_SPAWN_EGG items item/fox_spawn_egg
-FRIEND_POTTERY_SHERD items item/friend_pottery_sherd
-FROG_SPAWN_EGG items item/frog_spawn_egg
+FOX_SPAWN_EGG items item/fox_spawn_egg w14/16
+FRIEND_POTTERY_SHERD items item/friend_pottery_sherd w15/16
+FROG_SPAWN_EGG items item/frog_spawn_egg w15/16
 FROGSPAWN blocks block/frogspawn
-FROSTBITE_SPAWN_EGG items item/frostbite_spawn_egg
+FROSTBITE_SPAWN_EGG items item/frostbite_spawn_egg w14/16
 FURNACE blocks block/furnace_front
-FURNACE_MINECART items item/furnace_minecart
-GHAST_SPAWN_EGG items item/ghast_spawn_egg
-GHAST_TEAR items item/ghast_tear
+FURNACE_MINECART items item/furnace_minecart w15/16
+GHAST_SPAWN_EGG items item/ghast_spawn_egg w15/16
+GHAST_TEAR items item/ghast_tear w11/16
 GILDED_BLACKSTONE blocks block/gilded_blackstone
 GLASS blocks block/glass
-GLASS_BOTTLE items item/glass_bottle
+GLASS_BOTTLE items item/glass_bottle w13/16
 GLASS_PANE blocks block/glass
-GLISTERING_MELON_SLICE items item/glistering_melon_slice
-GLOBE_BANNER_PATTERN items item/globe_banner_pattern
-GLOW_BERRIES items item/glow_berries
-GLOW_INK_SAC items item/glow_ink_sac
-GLOW_ITEM_FRAME items item/glow_item_frame
+GLISTERING_MELON_SLICE items item/glistering_melon_slice w15/16
+GLOBE_BANNER_PATTERN items item/globe_banner_pattern w15/16
+GLOW_BERRIES items item/glow_berries w14/16
+GLOW_INK_SAC items item/glow_ink_sac w14/16
+GLOW_ITEM_FRAME items item/glow_item_frame w15/16
 GLOW_LICHEN blocks block/glow_lichen
-GLOW_SQUID_SPAWN_EGG items item/glow_squid_spawn_egg
+GLOW_SQUID_SPAWN_EGG items item/glow_squid_spawn_egg w15/16
 GLOWSTONE blocks block/glowstone
-GLOWSTONE_DUST items item/glowstone_dust
-GOAT_HORN items item/goat_horn
+GLOWSTONE_DUST items item/glowstone_dust w14/16
+GOAT_HORN items item/goat_horn w15/16
 GOAT_SPAWN_EGG items item/goat_spawn_egg
 GOLD_BLOCK blocks block/gold_block
 GOLD_INGOT items item/gold_ingot
-GOLD_NUGGET items item/gold_nugget
+GOLD_NUGGET items item/gold_nugget w11/16
 GOLD_ORE blocks block/gold_ore
-GOLDEN_APPLE items item/golden_apple
-GOLDEN_AXE items item/golden_axe
-GOLDEN_BOOTS items item/golden_boots
+GOLDEN_APPLE items item/golden_apple w14/16
+GOLDEN_AXE items item/golden_axe w14/16
+GOLDEN_BOOTS items item/golden_boots w15/16
 GOLDEN_CARROT items item/golden_carrot
-GOLDEN_CHESTPLATE items item/golden_chestplate
-GOLDEN_DANDELION blocks block/golden_dandelion
-GOLDEN_HELMET items item/golden_helmet
-GOLDEN_HOE items item/golden_hoe
-GOLDEN_HORSE_ARMOR items item/golden_horse_armor
-GOLDEN_LEGGINGS items item/golden_leggings
+GOLDEN_CHESTPLATE items item/golden_chestplate w15/16
+GOLDEN_DANDELION blocks block/golden_dandelion w11/16
+GOLDEN_HELMET items item/golden_helmet w13/16
+GOLDEN_HOE items item/golden_hoe w14/16
+GOLDEN_HORSE_ARMOR items item/golden_horse_armor w15/16
+GOLDEN_LEGGINGS items item/golden_leggings w13/16
 GOLDEN_NAUTILUS_ARMOR items item/golden_nautilus_armor
-GOLDEN_PICKAXE items item/golden_pickaxe
-GOLDEN_SHOVEL items item/golden_shovel
+GOLDEN_PICKAXE items item/golden_pickaxe w15/16
+GOLDEN_SHOVEL items item/golden_shovel w15/16
 GOLDEN_SPEAR items item/golden_spear_in_hand
 GOLDEN_SWORD items item/golden_sword
 GRANITE blocks block/granite
@@ -622,16 +623,16 @@ GRANITE_STAIRS blocks block/granite
 GRANITE_WALL blocks block/granite
 GRASS_BLOCK blocks block/grass_block_side
 GRAVEL blocks block/gravel
-GRAY_BANNER map_decorations gray_banner
+GRAY_BANNER map_decorations gray_banner w7/8
 GRAY_BED blocks block/bed_head_north
-GRAY_BUNDLE items item/gray_bundle
-GRAY_CANDLE items item/gray_candle
+GRAY_BUNDLE items item/gray_bundle w14/16
+GRAY_CANDLE items item/gray_candle w12/16
 GRAY_CARPET blocks block/gray_wool
 GRAY_CONCRETE blocks block/gray_concrete
 GRAY_CONCRETE_POWDER blocks block/gray_concrete_powder
 GRAY_CONCRETE_SLAB blocks block/gray_concrete
 GRAY_CONCRETE_STAIRS blocks block/gray_concrete
-GRAY_CUSHION items item/gray_cushion
+GRAY_CUSHION items item/gray_cushion w15/16
 GRAY_DYE items item/gray_dye
 GRAY_GLAZED_TERRACOTTA blocks block/gray_glazed_terracotta
 GRAY_HARNESS items item/gray_harness
@@ -642,16 +643,16 @@ GRAY_TERRACOTTA blocks block/gray_terracotta
 GRAY_WOOL blocks block/gray_wool
 GRAY_WOOL_SLAB blocks block/gray_wool
 GRAY_WOOL_STAIRS blocks block/gray_wool
-GREEN_BANNER map_decorations green_banner
+GREEN_BANNER map_decorations green_banner w7/8
 GREEN_BED blocks block/bed_head_north
-GREEN_BUNDLE items item/green_bundle
-GREEN_CANDLE items item/green_candle
+GREEN_BUNDLE items item/green_bundle w14/16
+GREEN_CANDLE items item/green_candle w12/16
 GREEN_CARPET blocks block/green_wool
 GREEN_CONCRETE blocks block/green_concrete
 GREEN_CONCRETE_POWDER blocks block/green_concrete_powder
 GREEN_CONCRETE_SLAB blocks block/green_concrete
 GREEN_CONCRETE_STAIRS blocks block/green_concrete
-GREEN_CUSHION items item/green_cushion
+GREEN_CUSHION items item/green_cushion w15/16
 GREEN_DYE items item/green_dye
 GREEN_GLAZED_TERRACOTTA blocks block/green_glazed_terracotta
 GREEN_HARNESS items item/green_harness
@@ -662,37 +663,37 @@ GREEN_TERRACOTTA blocks block/green_terracotta
 GREEN_WOOL blocks block/green_wool
 GREEN_WOOL_SLAB blocks block/green_wool
 GREEN_WOOL_STAIRS blocks block/green_wool
-GRINDSTONE blocks block/grindstone_side
+GRINDSTONE blocks block/grindstone_side w12/16
 GUARDIAN_SPAWN_EGG items item/guardian_spawn_egg
-GUNPOWDER items item/gunpowder
-GUSTER_BANNER_PATTERN items item/guster_banner_pattern
-GUSTER_POTTERY_SHERD items item/guster_pottery_sherd
+GUNPOWDER items item/gunpowder w14/16
+GUSTER_BANNER_PATTERN items item/guster_banner_pattern w15/16
+GUSTER_POTTERY_SHERD items item/guster_pottery_sherd w15/16
 HANGING_ROOTS blocks block/hanging_roots
-HAPPY_GHAST_SPAWN_EGG items item/happy_ghast_spawn_egg
+HAPPY_GHAST_SPAWN_EGG items item/happy_ghast_spawn_egg w15/16
 HAY_BLOCK blocks block/hay_block_side
-HEART_OF_THE_SEA items item/heart_of_the_sea
-HEART_POTTERY_SHERD items item/heart_pottery_sherd
-HEARTBREAK_POTTERY_SHERD items item/heartbreak_pottery_sherd
+HEART_OF_THE_SEA items item/heart_of_the_sea w15/16
+HEART_POTTERY_SHERD items item/heart_pottery_sherd w15/16
+HEARTBREAK_POTTERY_SHERD items item/heartbreak_pottery_sherd w15/16
 HEAVY_CORE blocks block/heavy_core
 HEAVY_WEIGHTED_PRESSURE_PLATE blocks block/iron_block
 HOGLIN_SPAWN_EGG items item/hoglin_spawn_egg
 HONEY_BLOCK blocks block/honey_block_side
-HONEY_BOTTLE items item/honey_bottle
-HONEYCOMB items item/honeycomb
+HONEY_BOTTLE items item/honey_bottle w13/16
+HONEYCOMB items item/honeycomb w14/16
 HONEYCOMB_BLOCK blocks block/honeycomb_block
-HOPPER items item/hopper
-HOPPER_MINECART items item/hopper_minecart
-HORN_CORAL blocks block/horn_coral
+HOPPER items item/hopper w15/16
+HOPPER_MINECART items item/hopper_minecart w15/16
+HORN_CORAL blocks block/horn_coral w15/16
 HORN_CORAL_BLOCK blocks block/horn_coral_block
 HORN_CORAL_FAN blocks block/horn_coral_fan
-HORSE_SPAWN_EGG items item/horse_spawn_egg
+HORSE_SPAWN_EGG items item/horse_spawn_egg w15/16
 HOST_ARMOR_TRIM_SMITHING_TEMPLATE items item/host_armor_trim_smithing_template
-HOWL_POTTERY_SHERD items item/howl_pottery_sherd
-HUSK_SPAWN_EGG items item/husk_spawn_egg
+HOWL_POTTERY_SHERD items item/howl_pottery_sherd w15/16
+HUSK_SPAWN_EGG items item/husk_spawn_egg w14/16
 ICE blocks block/ice
-ICE_BALL items item/ice_ball
+ICE_BALL items item/ice_ball w14/16
 ICE_CRYSTAL items item/ice_crystal
-ICICLE items item/icicle
+ICICLE items item/icicle w11/16
 INFESTED_CHISELED_STONE_BRICKS blocks block/chiseled_stone_bricks
 INFESTED_COBBLESTONE blocks block/cobblestone
 INFESTED_CRACKED_STONE_BRICKS blocks block/cracked_stone_bricks
@@ -700,82 +701,82 @@ INFESTED_DEEPSLATE blocks block/deepslate
 INFESTED_MOSSY_STONE_BRICKS blocks block/mossy_stone_bricks
 INFESTED_STONE blocks block/stone
 INFESTED_STONE_BRICKS blocks block/stone_bricks
-INK_SAC items item/ink_sac
-IRON_AXE items item/iron_axe
+INK_SAC items item/ink_sac w14/16
+IRON_AXE items item/iron_axe w14/16
 IRON_BARS blocks block/iron_bars
 IRON_BLOCK blocks block/iron_block
-IRON_BOOTS items item/iron_boots
-IRON_CHAIN items item/iron_chain
-IRON_CHESTPLATE items item/iron_chestplate
-IRON_DOOR items item/iron_door
-IRON_GOLEM_SPAWN_EGG items item/iron_golem_spawn_egg
-IRON_HELMET items item/iron_helmet
-IRON_HOE items item/iron_hoe
-IRON_HORSE_ARMOR items item/iron_horse_armor
+IRON_BOOTS items item/iron_boots w15/16
+IRON_CHAIN items item/iron_chain w9/16
+IRON_CHESTPLATE items item/iron_chestplate w15/16
+IRON_DOOR items item/iron_door w13/16
+IRON_GOLEM_SPAWN_EGG items item/iron_golem_spawn_egg w15/16
+IRON_HELMET items item/iron_helmet w13/16
+IRON_HOE items item/iron_hoe w14/16
+IRON_HORSE_ARMOR items item/iron_horse_armor w15/16
 IRON_INGOT items item/iron_ingot
-IRON_LEGGINGS items item/iron_leggings
+IRON_LEGGINGS items item/iron_leggings w13/16
 IRON_NAUTILUS_ARMOR items item/iron_nautilus_armor
-IRON_NUGGET items item/iron_nugget
+IRON_NUGGET items item/iron_nugget w12/16
 IRON_ORE blocks block/iron_ore
-IRON_PICKAXE items item/iron_pickaxe
-IRON_SHOVEL items item/iron_shovel
+IRON_PICKAXE items item/iron_pickaxe w15/16
+IRON_SHOVEL items item/iron_shovel w15/16
 IRON_SPEAR items item/iron_spear_in_hand
 IRON_SWORD items item/iron_sword
 IRON_TRAPDOOR blocks block/iron_trapdoor
-ITEM_FRAME items item/item_frame
+ITEM_FRAME items item/item_frame w15/16
 JACK_O_LANTERN blocks block/jack_o_lantern
 JIGSAW blocks block/jigsaw_top
 JUKEBOX blocks block/jukebox_side
 JUNGLE_BOAT items item/jungle_boat
 JUNGLE_BUTTON blocks block/jungle_planks
 JUNGLE_CHEST_BOAT items item/jungle_chest_boat
-JUNGLE_DOOR items item/jungle_door
+JUNGLE_DOOR items item/jungle_door w13/16
 JUNGLE_FENCE blocks block/jungle_planks
 JUNGLE_FENCE_GATE blocks block/jungle_planks
-JUNGLE_HANGING_SIGN items item/jungle_hanging_sign
+JUNGLE_HANGING_SIGN items item/jungle_hanging_sign w15/16
 JUNGLE_LEAVES blocks block/jungle_leaves 48B518
 JUNGLE_LOG blocks block/jungle_log
 JUNGLE_PLANKS blocks block/jungle_planks
 JUNGLE_PRESSURE_PLATE blocks block/jungle_planks
 JUNGLE_PYRAMID_MAP items item/jungle_pyramid_map
-JUNGLE_SAPLING blocks block/jungle_sapling
+JUNGLE_SAPLING blocks block/jungle_sapling w12/16
 JUNGLE_SHELF blocks block/jungle_shelf
-JUNGLE_SIGN items item/jungle_sign
+JUNGLE_SIGN items item/jungle_sign w15/16
 JUNGLE_SLAB blocks block/jungle_planks
 JUNGLE_STAIRS blocks block/jungle_planks
 JUNGLE_TRAPDOOR blocks block/jungle_trapdoor
 JUNGLE_WOOD blocks block/jungle_log
-KELP items item/kelp
+KELP items item/kelp w15/16
 KNOWLEDGE_BOOK items item/knowledge_book
-LADDER blocks block/ladder
-LANTERN items item/lantern
+LADDER blocks block/ladder w15/16
+LANTERN items item/lantern w11/16
 LAPIS_BLOCK blocks block/lapis_block
-LAPIS_LAZULI items item/lapis_lazuli
+LAPIS_LAZULI items item/lapis_lazuli w14/16
 LAPIS_ORE blocks block/lapis_ore
-LARGE_AMETHYST_BUD blocks block/large_amethyst_bud
-LARGE_FERN blocks block/large_fern_top 7CBD6B
-LAVA_BUCKET items item/lava_bucket
-LEAD items item/lead
+LARGE_AMETHYST_BUD blocks block/large_amethyst_bud w14/16
+LARGE_FERN blocks block/large_fern_top 7CBD6B w14/16
+LAVA_BUCKET items item/lava_bucket w14/16
+LEAD items item/lead w14/16
 LEAF_LITTER items item/leaf_litter
-LEATHER items item/leather
-LEATHER_BOOTS items item/leather_boots A06540
-LEATHER_CHESTPLATE items item/leather_chestplate A06540
-LEATHER_HELMET items item/leather_helmet A06540
-LEATHER_HORSE_ARMOR items item/leather_horse_armor A06540
-LEATHER_LEGGINGS items item/leather_leggings A06540
+LEATHER items item/leather w14/16
+LEATHER_BOOTS items item/leather_boots A06540 w13/16
+LEATHER_CHESTPLATE items item/leather_chestplate A06540 w15/16
+LEATHER_HELMET items item/leather_helmet A06540 w13/16
+LEATHER_HORSE_ARMOR items item/leather_horse_armor A06540 w15/16
+LEATHER_LEGGINGS items item/leather_leggings A06540 w13/16
 LECTERN blocks block/lectern_front
-LEVER blocks block/lever
-LIGHT items item/light_15
-LIGHT_BLUE_BANNER map_decorations light_blue_banner
+LEVER blocks block/lever w9/16
+LIGHT items item/light_15 w15/16
+LIGHT_BLUE_BANNER map_decorations light_blue_banner w7/8
 LIGHT_BLUE_BED blocks block/bed_head_north
-LIGHT_BLUE_BUNDLE items item/light_blue_bundle
-LIGHT_BLUE_CANDLE items item/light_blue_candle
+LIGHT_BLUE_BUNDLE items item/light_blue_bundle w14/16
+LIGHT_BLUE_CANDLE items item/light_blue_candle w12/16
 LIGHT_BLUE_CARPET blocks block/light_blue_wool
 LIGHT_BLUE_CONCRETE blocks block/light_blue_concrete
 LIGHT_BLUE_CONCRETE_POWDER blocks block/light_blue_concrete_powder
 LIGHT_BLUE_CONCRETE_SLAB blocks block/light_blue_concrete
 LIGHT_BLUE_CONCRETE_STAIRS blocks block/light_blue_concrete
-LIGHT_BLUE_CUSHION items item/light_blue_cushion
+LIGHT_BLUE_CUSHION items item/light_blue_cushion w15/16
 LIGHT_BLUE_DYE items item/light_blue_dye
 LIGHT_BLUE_GLAZED_TERRACOTTA blocks block/light_blue_glazed_terracotta
 LIGHT_BLUE_HARNESS items item/light_blue_harness
@@ -786,16 +787,16 @@ LIGHT_BLUE_TERRACOTTA blocks block/light_blue_terracotta
 LIGHT_BLUE_WOOL blocks block/light_blue_wool
 LIGHT_BLUE_WOOL_SLAB blocks block/light_blue_wool
 LIGHT_BLUE_WOOL_STAIRS blocks block/light_blue_wool
-LIGHT_GRAY_BANNER map_decorations light_gray_banner
+LIGHT_GRAY_BANNER map_decorations light_gray_banner w7/8
 LIGHT_GRAY_BED blocks block/bed_head_north
-LIGHT_GRAY_BUNDLE items item/light_gray_bundle
-LIGHT_GRAY_CANDLE items item/light_gray_candle
+LIGHT_GRAY_BUNDLE items item/light_gray_bundle w14/16
+LIGHT_GRAY_CANDLE items item/light_gray_candle w12/16
 LIGHT_GRAY_CARPET blocks block/light_gray_wool
 LIGHT_GRAY_CONCRETE blocks block/light_gray_concrete
 LIGHT_GRAY_CONCRETE_POWDER blocks block/light_gray_concrete_powder
 LIGHT_GRAY_CONCRETE_SLAB blocks block/light_gray_concrete
 LIGHT_GRAY_CONCRETE_STAIRS blocks block/light_gray_concrete
-LIGHT_GRAY_CUSHION items item/light_gray_cushion
+LIGHT_GRAY_CUSHION items item/light_gray_cushion w15/16
 LIGHT_GRAY_DYE items item/light_gray_dye
 LIGHT_GRAY_GLAZED_TERRACOTTA blocks block/light_gray_glazed_terracotta
 LIGHT_GRAY_HARNESS items item/light_gray_harness
@@ -807,20 +808,20 @@ LIGHT_GRAY_WOOL blocks block/light_gray_wool
 LIGHT_GRAY_WOOL_SLAB blocks block/light_gray_wool
 LIGHT_GRAY_WOOL_STAIRS blocks block/light_gray_wool
 LIGHT_WEIGHTED_PRESSURE_PLATE blocks block/gold_block
-LIGHTNING_ROD blocks block/lightning_rod
-LILAC blocks block/lilac_top
-LILY_OF_THE_VALLEY blocks block/lily_of_the_valley
-LILY_PAD blocks block/lily_pad 71C35C
-LIME_BANNER map_decorations lime_banner
+LIGHTNING_ROD blocks block/lightning_rod w4/16
+LILAC blocks block/lilac_top w14/16
+LILY_OF_THE_VALLEY blocks block/lily_of_the_valley w13/16
+LILY_PAD blocks block/lily_pad 71C35C w15/16
+LIME_BANNER map_decorations lime_banner w7/8
 LIME_BED blocks block/bed_head_north
-LIME_BUNDLE items item/lime_bundle
-LIME_CANDLE items item/lime_candle
+LIME_BUNDLE items item/lime_bundle w14/16
+LIME_CANDLE items item/lime_candle w12/16
 LIME_CARPET blocks block/lime_wool
 LIME_CONCRETE blocks block/lime_concrete
 LIME_CONCRETE_POWDER blocks block/lime_concrete_powder
 LIME_CONCRETE_SLAB blocks block/lime_concrete
 LIME_CONCRETE_STAIRS blocks block/lime_concrete
-LIME_CUSHION items item/lime_cushion
+LIME_CUSHION items item/lime_cushion w15/16
 LIME_DYE items item/lime_dye
 LIME_GLAZED_TERRACOTTA blocks block/lime_glazed_terracotta
 LIME_HARNESS items item/lime_harness
@@ -831,21 +832,21 @@ LIME_TERRACOTTA blocks block/lime_terracotta
 LIME_WOOL blocks block/lime_wool
 LIME_WOOL_SLAB blocks block/lime_wool
 LIME_WOOL_STAIRS blocks block/lime_wool
-LINGERING_POTION items item/dragon_breath B080FF
-LLAMA_SPAWN_EGG items item/llama_spawn_egg
+LINGERING_POTION items item/dragon_breath B080FF w13/16
+LLAMA_SPAWN_EGG items item/llama_spawn_egg w15/16
 LODESTONE blocks block/lodestone_side
 LOOM blocks block/loom_front
 MACE items item/mace
-MAGENTA_BANNER map_decorations magenta_banner
+MAGENTA_BANNER map_decorations magenta_banner w7/8
 MAGENTA_BED blocks block/bed_head_north
-MAGENTA_BUNDLE items item/magenta_bundle
-MAGENTA_CANDLE items item/magenta_candle
+MAGENTA_BUNDLE items item/magenta_bundle w14/16
+MAGENTA_CANDLE items item/magenta_candle w12/16
 MAGENTA_CARPET blocks block/magenta_wool
 MAGENTA_CONCRETE blocks block/magenta_concrete
 MAGENTA_CONCRETE_POWDER blocks block/magenta_concrete_powder
 MAGENTA_CONCRETE_SLAB blocks block/magenta_concrete
 MAGENTA_CONCRETE_STAIRS blocks block/magenta_concrete
-MAGENTA_CUSHION items item/magenta_cushion
+MAGENTA_CUSHION items item/magenta_cushion w15/16
 MAGENTA_DYE items item/magenta_dye
 MAGENTA_GLAZED_TERRACOTTA blocks block/magenta_glazed_terracotta
 MAGENTA_HARNESS items item/magenta_harness
@@ -856,38 +857,38 @@ MAGENTA_TERRACOTTA blocks block/magenta_terracotta
 MAGENTA_WOOL blocks block/magenta_wool
 MAGENTA_WOOL_SLAB blocks block/magenta_wool
 MAGENTA_WOOL_STAIRS blocks block/magenta_wool
-MAGMA_BLOCK blocks block/magma
-MAGMA_CREAM items item/magma_cream
-MAGMA_CUBE_SPAWN_EGG items item/magma_cube_spawn_egg
+MAGMA_BLOCK blocks block/magma f3
+MAGMA_CREAM items item/magma_cream w14/16
+MAGMA_CUBE_SPAWN_EGG items item/magma_cube_spawn_egg w15/16
 MANGROVE_BOAT items item/mangrove_boat
 MANGROVE_BUTTON blocks block/mangrove_planks
 MANGROVE_CHEST_BOAT items item/mangrove_chest_boat
-MANGROVE_DOOR items item/mangrove_door
+MANGROVE_DOOR items item/mangrove_door w13/16
 MANGROVE_FENCE blocks block/mangrove_planks
 MANGROVE_FENCE_GATE blocks block/mangrove_planks
-MANGROVE_HANGING_SIGN items item/mangrove_hanging_sign
+MANGROVE_HANGING_SIGN items item/mangrove_hanging_sign w15/16
 MANGROVE_LEAVES blocks block/mangrove_leaves 92C648
 MANGROVE_LOG blocks block/mangrove_log
 MANGROVE_PLANKS blocks block/mangrove_planks
 MANGROVE_PRESSURE_PLATE blocks block/mangrove_planks
-MANGROVE_PROPAGULE items item/mangrove_propagule
+MANGROVE_PROPAGULE items item/mangrove_propagule w11/16
 MANGROVE_ROOTS blocks block/mangrove_roots_side
 MANGROVE_SHELF blocks block/mangrove_shelf
-MANGROVE_SIGN items item/mangrove_sign
+MANGROVE_SIGN items item/mangrove_sign w15/16
 MANGROVE_SLAB blocks block/mangrove_planks
 MANGROVE_STAIRS blocks block/mangrove_planks
 MANGROVE_TRAPDOOR blocks block/mangrove_trapdoor
 MANGROVE_WOOD blocks block/mangrove_log
 MAP items item/map
-MEDIUM_AMETHYST_BUD blocks block/medium_amethyst_bud
+MEDIUM_AMETHYST_BUD blocks block/medium_amethyst_bud w13/16
 MELON blocks block/melon_side
-MELON_SEEDS items item/melon_seeds
-MELON_SLICE items item/melon_slice
-MILK_BUCKET items item/milk_bucket
-MINECART items item/minecart
-MINER_POTTERY_SHERD items item/miner_pottery_sherd
-MOJANG_BANNER_PATTERN items item/mojang_banner_pattern
-MOOSHROOM_SPAWN_EGG items item/mooshroom_spawn_egg
+MELON_SEEDS items item/melon_seeds w14/16
+MELON_SLICE items item/melon_slice w14/16
+MILK_BUCKET items item/milk_bucket w14/16
+MINECART items item/minecart w15/16
+MINER_POTTERY_SHERD items item/miner_pottery_sherd w15/16
+MOJANG_BANNER_PATTERN items item/mojang_banner_pattern w15/16
+MOOSHROOM_SPAWN_EGG items item/mooshroom_spawn_egg w15/16
 MOSS_BLOCK blocks block/moss_block
 MOSS_CARPET blocks block/moss_block
 MOSSY_COBBLESTONE blocks block/mossy_cobblestone
@@ -898,43 +899,43 @@ MOSSY_STONE_BRICK_SLAB blocks block/mossy_stone_bricks
 MOSSY_STONE_BRICK_STAIRS blocks block/mossy_stone_bricks
 MOSSY_STONE_BRICK_WALL blocks block/mossy_stone_bricks
 MOSSY_STONE_BRICKS blocks block/mossy_stone_bricks
-MOURNER_POTTERY_SHERD items item/mourner_pottery_sherd
+MOURNER_POTTERY_SHERD items item/mourner_pottery_sherd w15/16
 MUD blocks block/mud
 MUD_BRICK_SLAB blocks block/mud_bricks
 MUD_BRICK_STAIRS blocks block/mud_bricks
 MUD_BRICK_WALL blocks block/mud_bricks
 MUD_BRICKS blocks block/mud_bricks
 MUDDY_MANGROVE_ROOTS blocks block/muddy_mangrove_roots_side
-MULE_SPAWN_EGG items item/mule_spawn_egg
+MULE_SPAWN_EGG items item/mule_spawn_egg w15/16
 MUSHROOM_STEM blocks block/mushroom_stem
-MUSHROOM_STEW items item/mushroom_stew
-MUSIC_DISC_11 items item/music_disc_11
-MUSIC_DISC_13 items item/music_disc_13
-MUSIC_DISC_5 items item/music_disc_5
-MUSIC_DISC_BLOCKS items item/music_disc_blocks
-MUSIC_DISC_BOUNCE items item/music_disc_bounce
-MUSIC_DISC_CAT items item/music_disc_cat
-MUSIC_DISC_CHIRP items item/music_disc_chirp
-MUSIC_DISC_CREATOR items item/music_disc_creator
-MUSIC_DISC_CREATOR_MUSIC_BOX items item/music_disc_creator_music_box
-MUSIC_DISC_FAR items item/music_disc_far
-MUSIC_DISC_FLURRY items item/music_disc_flurry
-MUSIC_DISC_LAVA_CHICKEN items item/music_disc_lava_chicken
-MUSIC_DISC_MALL items item/music_disc_mall
-MUSIC_DISC_MELLOHI items item/music_disc_mellohi
-MUSIC_DISC_OTHERSIDE items item/music_disc_otherside
-MUSIC_DISC_PIGSTEP items item/music_disc_pigstep
-MUSIC_DISC_PRECIPICE items item/music_disc_precipice
-MUSIC_DISC_RELIC items item/music_disc_relic
-MUSIC_DISC_STAL items item/music_disc_stal
-MUSIC_DISC_STRAD items item/music_disc_strad
-MUSIC_DISC_TEARS items item/music_disc_tears
-MUSIC_DISC_WAIT items item/music_disc_wait
-MUSIC_DISC_WARD items item/music_disc_ward
-MUTTON items item/mutton
+MUSHROOM_STEW items item/mushroom_stew w14/16
+MUSIC_DISC_11 items item/music_disc_11 w15/16
+MUSIC_DISC_13 items item/music_disc_13 w15/16
+MUSIC_DISC_5 items item/music_disc_5 w15/16
+MUSIC_DISC_BLOCKS items item/music_disc_blocks w15/16
+MUSIC_DISC_BOUNCE items item/music_disc_bounce w15/16
+MUSIC_DISC_CAT items item/music_disc_cat w15/16
+MUSIC_DISC_CHIRP items item/music_disc_chirp w15/16
+MUSIC_DISC_CREATOR items item/music_disc_creator w15/16
+MUSIC_DISC_CREATOR_MUSIC_BOX items item/music_disc_creator_music_box w15/16
+MUSIC_DISC_FAR items item/music_disc_far w15/16
+MUSIC_DISC_FLURRY items item/music_disc_flurry w15/16
+MUSIC_DISC_LAVA_CHICKEN items item/music_disc_lava_chicken w15/16
+MUSIC_DISC_MALL items item/music_disc_mall w15/16
+MUSIC_DISC_MELLOHI items item/music_disc_mellohi w15/16
+MUSIC_DISC_OTHERSIDE items item/music_disc_otherside w15/16
+MUSIC_DISC_PIGSTEP items item/music_disc_pigstep w15/16
+MUSIC_DISC_PRECIPICE items item/music_disc_precipice w15/16
+MUSIC_DISC_RELIC items item/music_disc_relic w15/16
+MUSIC_DISC_STAL items item/music_disc_stal w15/16
+MUSIC_DISC_STRAD items item/music_disc_strad w15/16
+MUSIC_DISC_TEARS items item/music_disc_tears w15/16
+MUSIC_DISC_WAIT items item/music_disc_wait w15/16
+MUSIC_DISC_WARD items item/music_disc_ward w15/16
+MUTTON items item/mutton w14/16
 MYCELIUM blocks block/mycelium_side
-NAME_TAG items item/name_tag
-NAUTILUS_SHELL items item/nautilus_shell
+NAME_TAG items item/name_tag w15/16
+NAUTILUS_SHELL items item/nautilus_shell w15/16
 NAUTILUS_SPAWN_EGG items item/nautilus_spawn_egg
 NETHER_BRICK items item/nether_brick
 NETHER_BRICK_FENCE blocks block/nether_bricks
@@ -944,42 +945,42 @@ NETHER_BRICK_WALL blocks block/nether_bricks
 NETHER_BRICKS blocks block/nether_bricks
 NETHER_GOLD_ORE blocks block/nether_gold_ore
 NETHER_QUARTZ_ORE blocks block/nether_quartz_ore
-NETHER_SPROUTS items item/nether_sprouts
-NETHER_STAR items item/nether_star
-NETHER_WART items item/nether_wart
+NETHER_SPROUTS items item/nether_sprouts w15/16
+NETHER_STAR items item/nether_star w15/16
+NETHER_WART items item/nether_wart w12/16
 NETHER_WART_BLOCK blocks block/nether_wart_block
-NETHERITE_AXE items item/netherite_axe
+NETHERITE_AXE items item/netherite_axe w14/16
 NETHERITE_BLOCK blocks block/netherite_block
-NETHERITE_BOOTS items item/netherite_boots
-NETHERITE_CHESTPLATE items item/netherite_chestplate
-NETHERITE_HELMET items item/netherite_helmet
-NETHERITE_HOE items item/netherite_hoe
-NETHERITE_HORSE_ARMOR items item/netherite_horse_armor
+NETHERITE_BOOTS items item/netherite_boots w15/16
+NETHERITE_CHESTPLATE items item/netherite_chestplate w15/16
+NETHERITE_HELMET items item/netherite_helmet w13/16
+NETHERITE_HOE items item/netherite_hoe w14/16
+NETHERITE_HORSE_ARMOR items item/netherite_horse_armor w15/16
 NETHERITE_INGOT items item/netherite_ingot
-NETHERITE_LEGGINGS items item/netherite_leggings
+NETHERITE_LEGGINGS items item/netherite_leggings w13/16
 NETHERITE_NAUTILUS_ARMOR items item/netherite_nautilus_armor
-NETHERITE_PICKAXE items item/netherite_pickaxe
-NETHERITE_SCRAP items item/netherite_scrap
-NETHERITE_SHOVEL items item/netherite_shovel
+NETHERITE_PICKAXE items item/netherite_pickaxe w15/16
+NETHERITE_SCRAP items item/netherite_scrap w15/16
+NETHERITE_SHOVEL items item/netherite_shovel w15/16
 NETHERITE_SPEAR items item/netherite_spear_in_hand
 NETHERITE_SWORD items item/netherite_sword
-NETHERITE_UPGRADE_SMITHING_TEMPLATE items item/netherite_upgrade_smithing_template
+NETHERITE_UPGRADE_SMITHING_TEMPLATE items item/netherite_upgrade_smithing_template w14/16
 NETHERRACK blocks block/netherrack
 NOTE_BLOCK blocks block/note_block
 OAK_BOAT items item/oak_boat
 OAK_BUTTON blocks block/oak_planks
 OAK_CHEST_BOAT items item/oak_chest_boat
-OAK_DOOR items item/oak_door
+OAK_DOOR items item/oak_door w13/16
 OAK_FENCE blocks block/oak_planks
 OAK_FENCE_GATE blocks block/oak_planks
-OAK_HANGING_SIGN items item/oak_hanging_sign
+OAK_HANGING_SIGN items item/oak_hanging_sign w15/16
 OAK_LEAVES blocks block/oak_leaves 48B518
 OAK_LOG blocks block/oak_log
 OAK_PLANKS blocks block/oak_planks
 OAK_PRESSURE_PLATE blocks block/oak_planks
-OAK_SAPLING blocks block/oak_sapling
+OAK_SAPLING blocks block/oak_sapling w15/16
 OAK_SHELF blocks block/oak_shelf
-OAK_SIGN items item/oak_sign
+OAK_SIGN items item/oak_sign w15/16
 OAK_SLAB blocks block/oak_planks
 OAK_STAIRS blocks block/oak_planks
 OAK_TRAPDOOR blocks block/oak_trapdoor
@@ -987,21 +988,21 @@ OAK_WOOD blocks block/oak_log
 OBSERVER blocks block/observer_front
 OBSIDIAN blocks block/obsidian
 OCEAN_MONUMENT_MAP items item/ocean_monument_map
-OCELOT_SPAWN_EGG items item/ocelot_spawn_egg
+OCELOT_SPAWN_EGG items item/ocelot_spawn_egg w13/16
 OCHRE_FROGLIGHT blocks block/ochre_froglight_side
-OMINOUS_BOTTLE items item/ominous_bottle
-OMINOUS_TRIAL_KEY items item/ominous_trial_key
-OPEN_EYEBLOSSOM blocks block/open_eyeblossom
-ORANGE_BANNER map_decorations orange_banner
+OMINOUS_BOTTLE items item/ominous_bottle w13/16
+OMINOUS_TRIAL_KEY items item/ominous_trial_key w14/16
+OPEN_EYEBLOSSOM blocks block/open_eyeblossom w13/16
+ORANGE_BANNER map_decorations orange_banner w7/8
 ORANGE_BED blocks block/bed_head_north
-ORANGE_BUNDLE items item/orange_bundle
-ORANGE_CANDLE items item/orange_candle
+ORANGE_BUNDLE items item/orange_bundle w14/16
+ORANGE_CANDLE items item/orange_candle w12/16
 ORANGE_CARPET blocks block/orange_wool
 ORANGE_CONCRETE blocks block/orange_concrete
 ORANGE_CONCRETE_POWDER blocks block/orange_concrete_powder
 ORANGE_CONCRETE_SLAB blocks block/orange_concrete
 ORANGE_CONCRETE_STAIRS blocks block/orange_concrete
-ORANGE_CUSHION items item/orange_cushion
+ORANGE_CUSHION items item/orange_cushion w15/16
 ORANGE_DYE items item/orange_dye
 ORANGE_GLAZED_TERRACOTTA blocks block/orange_glazed_terracotta
 ORANGE_HARNESS items item/orange_harness
@@ -1010,79 +1011,79 @@ ORANGE_SHULKER_BOX blocks block/orange_shulker_box
 ORANGE_STAINED_GLASS blocks block/orange_stained_glass
 ORANGE_STAINED_GLASS_PANE blocks block/orange_stained_glass
 ORANGE_TERRACOTTA blocks block/orange_terracotta
-ORANGE_TULIP blocks block/orange_tulip
+ORANGE_TULIP blocks block/orange_tulip w10/16
 ORANGE_WOOL blocks block/orange_wool
 ORANGE_WOOL_SLAB blocks block/orange_wool
 ORANGE_WOOL_STAIRS blocks block/orange_wool
-OXEYE_DAISY blocks block/oxeye_daisy
+OXEYE_DAISY blocks block/oxeye_daisy w11/16
 OXIDIZED_CHISELED_COPPER blocks block/oxidized_chiseled_copper
 OXIDIZED_COPPER blocks block/oxidized_copper
 OXIDIZED_COPPER_BARS blocks block/oxidized_copper_bars
 OXIDIZED_COPPER_BULB blocks block/oxidized_copper_bulb
-OXIDIZED_COPPER_CHAIN items item/oxidized_copper_chain
+OXIDIZED_COPPER_CHAIN items item/oxidized_copper_chain w9/16
 OXIDIZED_COPPER_CHEST items item/oak_chest_boat 70D0B0
-OXIDIZED_COPPER_DOOR items item/oxidized_copper_door
-OXIDIZED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+OXIDIZED_COPPER_DOOR items item/oxidized_copper_door w13/16
+OXIDIZED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 OXIDIZED_COPPER_GRATE blocks block/oxidized_copper_grate
-OXIDIZED_COPPER_LANTERN items item/oxidized_copper_lantern
+OXIDIZED_COPPER_LANTERN items item/oxidized_copper_lantern w11/16
 OXIDIZED_COPPER_TRAPDOOR blocks block/oxidized_copper_trapdoor
 OXIDIZED_CUT_COPPER blocks block/oxidized_cut_copper
 OXIDIZED_CUT_COPPER_SLAB blocks block/oxidized_cut_copper
 OXIDIZED_CUT_COPPER_STAIRS blocks block/oxidized_cut_copper
-OXIDIZED_LIGHTNING_ROD blocks block/oxidized_lightning_rod
+OXIDIZED_LIGHTNING_ROD blocks block/oxidized_lightning_rod w4/16
 PACKED_ICE blocks block/packed_ice
 PACKED_ICE_BRICK_SLAB blocks block/packed_ice_bricks
 PACKED_ICE_BRICK_STAIRS blocks block/packed_ice_bricks
 PACKED_ICE_BRICK_WALL blocks block/packed_ice_bricks
 PACKED_ICE_BRICKS blocks block/packed_ice_bricks
 PACKED_MUD blocks block/packed_mud
-PAINTING items item/painting
+PAINTING items item/painting w15/16
 PALE_HANGING_MOSS blocks block/pale_hanging_moss
 PALE_MOSS_BLOCK blocks block/pale_moss_block
 PALE_MOSS_CARPET blocks block/pale_moss_carpet
 PALE_OAK_BOAT items item/pale_oak_boat
 PALE_OAK_BUTTON blocks block/pale_oak_planks
 PALE_OAK_CHEST_BOAT items item/pale_oak_chest_boat
-PALE_OAK_DOOR items item/pale_oak_door
+PALE_OAK_DOOR items item/pale_oak_door w13/16
 PALE_OAK_FENCE blocks block/pale_oak_planks
 PALE_OAK_FENCE_GATE blocks block/pale_oak_planks
-PALE_OAK_HANGING_SIGN items item/pale_oak_hanging_sign
+PALE_OAK_HANGING_SIGN items item/pale_oak_hanging_sign w15/16
 PALE_OAK_LEAVES blocks block/pale_oak_leaves
 PALE_OAK_LOG blocks block/pale_oak_log
 PALE_OAK_PLANKS blocks block/pale_oak_planks
 PALE_OAK_PRESSURE_PLATE blocks block/pale_oak_planks
-PALE_OAK_SAPLING blocks block/pale_oak_sapling
+PALE_OAK_SAPLING blocks block/pale_oak_sapling w14/16
 PALE_OAK_SHELF blocks block/pale_oak_shelf
-PALE_OAK_SIGN items item/pale_oak_sign
+PALE_OAK_SIGN items item/pale_oak_sign w15/16
 PALE_OAK_SLAB blocks block/pale_oak_planks
 PALE_OAK_STAIRS blocks block/pale_oak_planks
 PALE_OAK_TRAPDOOR blocks block/pale_oak_trapdoor
 PALE_OAK_WOOD blocks block/pale_oak_log
 PANDA_SPAWN_EGG items item/panda_spawn_egg
 PAPER items item/paper
-PARCHED_SPAWN_EGG items item/parched_spawn_egg
-PARROT_SPAWN_EGG items item/parrot_spawn_egg
+PARCHED_SPAWN_EGG items item/parched_spawn_egg w14/16
+PARROT_SPAWN_EGG items item/parrot_spawn_egg w13/16
 PEARLESCENT_FROGLIGHT blocks block/pearlescent_froglight_side
-PEONY blocks block/peony_top
+PEONY blocks block/peony_top w14/16
 PETRIFIED_OAK_SLAB blocks block/oak_planks
 PHANTOM_MEMBRANE items item/phantom_membrane
-PHANTOM_SPAWN_EGG items item/phantom_spawn_egg
-PIG_SPAWN_EGG items item/pig_spawn_egg
-PIGLIN_BANNER_PATTERN items item/piglin_banner_pattern
-PIGLIN_BRUTE_SPAWN_EGG items item/piglin_brute_spawn_egg
-PIGLIN_HEAD items item/piglin_spawn_egg
-PIGLIN_SPAWN_EGG items item/piglin_spawn_egg
-PILLAGER_SPAWN_EGG items item/pillager_spawn_egg
-PINK_BANNER map_decorations pink_banner
+PHANTOM_SPAWN_EGG items item/phantom_spawn_egg w14/16
+PIG_SPAWN_EGG items item/pig_spawn_egg w14/16
+PIGLIN_BANNER_PATTERN items item/piglin_banner_pattern w15/16
+PIGLIN_BRUTE_SPAWN_EGG items item/piglin_brute_spawn_egg w15/16
+PIGLIN_HEAD items item/piglin_spawn_egg w15/16
+PIGLIN_SPAWN_EGG items item/piglin_spawn_egg w15/16
+PILLAGER_SPAWN_EGG items item/pillager_spawn_egg w14/16
+PINK_BANNER map_decorations pink_banner w7/8
 PINK_BED blocks block/bed_head_north
-PINK_BUNDLE items item/pink_bundle
-PINK_CANDLE items item/pink_candle
+PINK_BUNDLE items item/pink_bundle w14/16
+PINK_CANDLE items item/pink_candle w12/16
 PINK_CARPET blocks block/pink_wool
 PINK_CONCRETE blocks block/pink_concrete
 PINK_CONCRETE_POWDER blocks block/pink_concrete_powder
 PINK_CONCRETE_SLAB blocks block/pink_concrete
 PINK_CONCRETE_STAIRS blocks block/pink_concrete
-PINK_CUSHION items item/pink_cushion
+PINK_CUSHION items item/pink_cushion w15/16
 PINK_DYE items item/pink_dye
 PINK_GLAZED_TERRACOTTA blocks block/pink_glazed_terracotta
 PINK_HARNESS items item/pink_harness
@@ -1091,20 +1092,20 @@ PINK_SHULKER_BOX blocks block/pink_shulker_box
 PINK_STAINED_GLASS blocks block/pink_stained_glass
 PINK_STAINED_GLASS_PANE blocks block/pink_stained_glass
 PINK_TERRACOTTA blocks block/pink_terracotta
-PINK_TULIP blocks block/pink_tulip
+PINK_TULIP blocks block/pink_tulip w10/16
 PINK_WOOL blocks block/pink_wool
 PINK_WOOL_SLAB blocks block/pink_wool
 PINK_WOOL_STAIRS blocks block/pink_wool
 PISTON blocks block/piston_side
-PITCHER_PLANT items item/pitcher_plant
-PITCHER_POD items item/pitcher_pod
+PITCHER_PLANT items item/pitcher_plant w13/16
+PITCHER_POD items item/pitcher_pod w15/16
 PLAINS_VILLAGE_MAP items item/plains_village_map
-PLAYER_HEAD map_decorations player
-PLENTY_POTTERY_SHERD items item/plenty_pottery_sherd
+PLAYER_HEAD map_decorations player w7/8
+PLENTY_POTTERY_SHERD items item/plenty_pottery_sherd w15/16
 PODZOL blocks block/podzol_side
-POINTED_DRIPSTONE items item/pointed_dripstone
-POISONOUS_POTATO items item/poisonous_potato
-POLAR_BEAR_SPAWN_EGG items item/polar_bear_spawn_egg
+POINTED_DRIPSTONE items item/pointed_dripstone w12/16
+POISONOUS_POTATO items item/poisonous_potato w14/16
+POLAR_BEAR_SPAWN_EGG items item/polar_bear_spawn_egg w15/16
 POLISHED_ANDESITE blocks block/polished_andesite
 POLISHED_ANDESITE_SLAB blocks block/polished_andesite
 POLISHED_ANDESITE_STAIRS blocks block/polished_andesite
@@ -1152,54 +1153,54 @@ POLISHED_TUFF_WALL blocks block/polished_tuff
 POPLAR_BOAT items item/poplar_boat
 POPLAR_BUTTON blocks block/poplar_planks
 POPLAR_CHEST_BOAT items item/poplar_chest_boat
-POPLAR_DOOR items item/poplar_door
+POPLAR_DOOR items item/poplar_door w13/16
 POPLAR_FENCE blocks block/poplar_planks
 POPLAR_FENCE_GATE blocks block/poplar_planks
-POPLAR_HANGING_SIGN items item/poplar_hanging_sign
+POPLAR_HANGING_SIGN items item/poplar_hanging_sign w15/16
 POPLAR_LOG blocks block/poplar_log
 POPLAR_PLANKS blocks block/poplar_planks
 POPLAR_PRESSURE_PLATE blocks block/poplar_planks
-POPLAR_SAPLING blocks block/poplar_sapling
+POPLAR_SAPLING blocks block/poplar_sapling w13/16
 POPLAR_SHELF blocks block/poplar_shelf
-POPLAR_SIGN items item/poplar_sign
+POPLAR_SIGN items item/poplar_sign w15/16
 POPLAR_SLAB blocks block/poplar_planks
 POPLAR_STAIRS blocks block/poplar_planks
 POPLAR_TRAPDOOR blocks block/poplar_trapdoor
 POPLAR_WOOD blocks block/poplar_log
-POPPED_CHORUS_FRUIT items item/popped_chorus_fruit
-POPPY blocks block/poppy
-PORKCHOP items item/porkchop
-POTATO items item/potato
+POPPED_CHORUS_FRUIT items item/popped_chorus_fruit w15/16
+POPPY blocks block/poppy w12/16
+PORKCHOP items item/porkchop w15/16
+POTATO items item/potato w14/16
 POTENT_SULFUR blocks block/potent_sulfur
-POTION items item/honey_bottle F24CC0
-POWDER_SNOW_BUCKET items item/powder_snow_bucket
-POWERED_RAIL blocks block/powered_rail
-PRISMARINE blocks block/prismarine
+POTION items item/honey_bottle F24CC0 w13/16
+POWDER_SNOW_BUCKET items item/powder_snow_bucket w14/16
+POWERED_RAIL blocks block/powered_rail w15/16
+PRISMARINE blocks block/prismarine f4
 PRISMARINE_BRICK_SLAB blocks block/prismarine_bricks
 PRISMARINE_BRICK_STAIRS blocks block/prismarine_bricks
 PRISMARINE_BRICKS blocks block/prismarine_bricks
-PRISMARINE_CRYSTALS items item/prismarine_crystals
-PRISMARINE_SHARD items item/prismarine_shard
-PRISMARINE_SLAB blocks block/prismarine
-PRISMARINE_STAIRS blocks block/prismarine
-PRISMARINE_WALL blocks block/prismarine
-PRIZE_POTTERY_SHERD items item/prize_pottery_sherd
+PRISMARINE_CRYSTALS items item/prismarine_crystals w15/16
+PRISMARINE_SHARD items item/prismarine_shard w15/16
+PRISMARINE_SLAB blocks block/prismarine f4
+PRISMARINE_STAIRS blocks block/prismarine f4
+PRISMARINE_WALL blocks block/prismarine f4
+PRIZE_POTTERY_SHERD items item/prize_pottery_sherd w15/16
 PUFFERFISH items item/pufferfish
-PUFFERFISH_BUCKET items item/pufferfish_bucket
-PUFFERFISH_SPAWN_EGG items item/pufferfish_spawn_egg
+PUFFERFISH_BUCKET items item/pufferfish_bucket w15/16
+PUFFERFISH_SPAWN_EGG items item/pufferfish_spawn_egg w15/16
 PUMPKIN blocks block/pumpkin_side
-PUMPKIN_PIE items item/pumpkin_pie
-PUMPKIN_SEEDS items item/pumpkin_seeds
-PURPLE_BANNER map_decorations purple_banner
+PUMPKIN_PIE items item/pumpkin_pie w15/16
+PUMPKIN_SEEDS items item/pumpkin_seeds w14/16
+PURPLE_BANNER map_decorations purple_banner w7/8
 PURPLE_BED blocks block/bed_head_north
-PURPLE_BUNDLE items item/purple_bundle
-PURPLE_CANDLE items item/purple_candle
+PURPLE_BUNDLE items item/purple_bundle w14/16
+PURPLE_CANDLE items item/purple_candle w12/16
 PURPLE_CARPET blocks block/purple_wool
 PURPLE_CONCRETE blocks block/purple_concrete
 PURPLE_CONCRETE_POWDER blocks block/purple_concrete_powder
 PURPLE_CONCRETE_SLAB blocks block/purple_concrete
 PURPLE_CONCRETE_STAIRS blocks block/purple_concrete
-PURPLE_CUSHION items item/purple_cushion
+PURPLE_CUSHION items item/purple_cushion w15/16
 PURPLE_DYE items item/purple_dye
 PURPLE_GLAZED_TERRACOTTA blocks block/purple_glazed_terracotta
 PURPLE_HARNESS items item/purple_harness
@@ -1214,18 +1215,18 @@ PURPUR_BLOCK blocks block/purpur_block
 PURPUR_PILLAR blocks block/purpur_pillar_side
 PURPUR_SLAB blocks block/purpur_block
 PURPUR_STAIRS blocks block/purpur_block
-QUARTZ items item/quartz
+QUARTZ items item/quartz w15/16
 QUARTZ_BLOCK blocks block/quartz_block_side
 QUARTZ_BRICKS blocks block/quartz_bricks
 QUARTZ_PILLAR blocks block/quartz_pillar_side
 QUARTZ_SLAB blocks block/quartz_block_side
 QUARTZ_STAIRS blocks block/quartz_block_side
 RABBIT items item/rabbit
-RABBIT_FOOT items item/rabbit_foot
-RABBIT_HIDE items item/rabbit_hide
-RABBIT_SPAWN_EGG items item/rabbit_spawn_egg
-RABBIT_STEW items item/rabbit_stew
-RAIL blocks block/rail
+RABBIT_FOOT items item/rabbit_foot w14/16
+RABBIT_HIDE items item/rabbit_hide w13/16
+RABBIT_SPAWN_EGG items item/rabbit_spawn_egg w13/16
+RABBIT_STEW items item/rabbit_stew w14/16
+RAIL blocks block/rail w15/16
 RAISER_ARMOR_TRIM_SMITHING_TEMPLATE items item/raiser_armor_trim_smithing_template
 RAVAGER_SPAWN_EGG items item/ravager_spawn_egg
 RAW_COPPER items item/raw_copper
@@ -1235,20 +1236,20 @@ RAW_GOLD_BLOCK blocks block/raw_gold_block
 RAW_IRON items item/raw_iron
 RAW_IRON_BLOCK blocks block/raw_iron_block
 RECOVERY_COMPASS items item/recovery_compass_16
-RED_BANNER map_decorations red_banner
+RED_BANNER map_decorations red_banner w7/8
 RED_BED blocks block/bed_head_north
-RED_BUNDLE items item/red_bundle
-RED_CANDLE items item/red_candle
+RED_BUNDLE items item/red_bundle w14/16
+RED_CANDLE items item/red_candle w12/16
 RED_CARPET blocks block/red_wool
 RED_CONCRETE blocks block/red_concrete
 RED_CONCRETE_POWDER blocks block/red_concrete_powder
 RED_CONCRETE_SLAB blocks block/red_concrete
 RED_CONCRETE_STAIRS blocks block/red_concrete
-RED_CUSHION items item/red_cushion
+RED_CUSHION items item/red_cushion w15/16
 RED_DYE items item/red_dye
 RED_GLAZED_TERRACOTTA blocks block/red_glazed_terracotta
 RED_HARNESS items item/red_harness
-RED_MUSHROOM blocks block/red_mushroom
+RED_MUSHROOM blocks block/red_mushroom w12/16
 RED_MUSHROOM_BLOCK blocks block/red_mushroom_block
 RED_NETHER_BRICK_SLAB blocks block/red_nether_bricks
 RED_NETHER_BRICK_STAIRS blocks block/red_nether_bricks
@@ -1260,23 +1261,23 @@ RED_SANDSTONE blocks block/red_sandstone
 RED_SANDSTONE_SLAB blocks block/red_sandstone
 RED_SANDSTONE_STAIRS blocks block/red_sandstone
 RED_SANDSTONE_WALL blocks block/red_sandstone
-RED_SHRUB blocks block/red_shrub
+RED_SHRUB blocks block/red_shrub w15/16
 RED_SHULKER_BOX blocks block/red_shulker_box
 RED_STAINED_GLASS blocks block/red_stained_glass
 RED_STAINED_GLASS_PANE blocks block/red_stained_glass
 RED_TERRACOTTA blocks block/red_terracotta
-RED_TULIP blocks block/red_tulip
+RED_TULIP blocks block/red_tulip w12/16
 RED_WOOL blocks block/red_wool
 RED_WOOL_SLAB blocks block/red_wool
 RED_WOOL_STAIRS blocks block/red_wool
-REDSTONE items item/redstone
+REDSTONE items item/redstone w14/16
 REDSTONE_BLOCK blocks block/redstone_block
 REDSTONE_LAMP blocks block/redstone_lamp
 REDSTONE_ORE blocks block/redstone_ore
-REDSTONE_TORCH blocks block/redstone_torch
+REDSTONE_TORCH blocks block/redstone_torch w10/16
 REINFORCED_DEEPSLATE blocks block/reinforced_deepslate_side
-REPEATER items item/repeater
-REPEATING_COMMAND_BLOCK blocks block/repeating_command_block_front
+REPEATER items item/repeater w14/16
+REPEATING_COMMAND_BLOCK blocks block/repeating_command_block_front f4
 RESIN_BLOCK blocks block/resin_block
 RESIN_BRICK items item/resin_brick
 RESIN_BRICK_SLAB blocks block/resin_bricks
@@ -1287,12 +1288,12 @@ RESIN_CLUMP items item/resin_clump
 RESPAWN_ANCHOR blocks block/respawn_anchor_side0
 RIB_ARMOR_TRIM_SMITHING_TEMPLATE items item/rib_armor_trim_smithing_template
 ROOTED_DIRT blocks block/rooted_dirt
-ROSE_BUSH blocks block/rose_bush_top
+ROSE_BUSH blocks block/rose_bush_top w15/16
 ROTTEN_FLESH items item/rotten_flesh
-SADDLE items item/saddle
-SALMON items item/salmon
-SALMON_BUCKET items item/salmon_bucket
-SALMON_SPAWN_EGG items item/salmon_spawn_egg
+SADDLE items item/saddle w15/16
+SALMON items item/salmon w15/16
+SALMON_BUCKET items item/salmon_bucket w14/16
+SALMON_SPAWN_EGG items item/salmon_spawn_egg w15/16
 SAND blocks block/sand
 SANDSTONE blocks block/sandstone
 SANDSTONE_SLAB blocks block/sandstone
@@ -1300,41 +1301,41 @@ SANDSTONE_STAIRS blocks block/sandstone
 SANDSTONE_WALL blocks block/sandstone
 SAVANNA_VILLAGE_MAP items item/savanna_village_map
 SCAFFOLDING blocks block/scaffolding_side
-SCRAPE_POTTERY_SHERD items item/scrape_pottery_sherd
-SCULK blocks block/sculk
+SCRAPE_POTTERY_SHERD items item/scrape_pottery_sherd w15/16
+SCULK blocks block/sculk f4
 SCULK_CATALYST blocks block/sculk_catalyst_side
 SCULK_SENSOR blocks block/sculk_sensor_side
 SCULK_SHRIEKER blocks block/sculk_shrieker_side
-SCULK_VEIN blocks block/sculk_vein
-SEA_LANTERN blocks block/sea_lantern
-SEA_PICKLE items item/sea_pickle
-SEAGRASS items item/seagrass
+SCULK_VEIN blocks block/sculk_vein f4
+SEA_LANTERN blocks block/sea_lantern f5
+SEA_PICKLE items item/sea_pickle w10/16
+SEAGRASS items item/seagrass w15/16
 SENTRY_ARMOR_TRIM_SMITHING_TEMPLATE items item/sentry_armor_trim_smithing_template
 SHAPER_ARMOR_TRIM_SMITHING_TEMPLATE items item/shaper_armor_trim_smithing_template
-SHEAF_POTTERY_SHERD items item/sheaf_pottery_sherd
-SHEARS items item/shears
-SHEEP_SPAWN_EGG items item/sheep_spawn_egg
+SHEAF_POTTERY_SHERD items item/sheaf_pottery_sherd w15/16
+SHEARS items item/shears w14/16
+SHEEP_SPAWN_EGG items item/sheep_spawn_egg w14/16
 SHELF_MUSHROOM blocks block/shelf_mushroom_particle
-SHELTER_POTTERY_SHERD items item/shelter_pottery_sherd
-SHIELD gui mob_effect/resistance
-SHORT_DRY_GRASS blocks block/short_dry_grass
+SHELTER_POTTERY_SHERD items item/shelter_pottery_sherd w15/16
+SHIELD gui mob_effect/resistance w16/18
+SHORT_DRY_GRASS blocks block/short_dry_grass w14/16
 SHORT_GRASS blocks block/short_grass 7CBD6B
 SHROOMLIGHT blocks block/shroomlight
 SHULKER_BOX blocks block/shulker_box
-SHULKER_SHELL items item/shulker_shell
-SHULKER_SPAWN_EGG items item/shulker_spawn_egg
+SHULKER_SHELL items item/shulker_shell w15/16
+SHULKER_SPAWN_EGG items item/shulker_spawn_egg w14/16
 SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE items item/silence_armor_trim_smithing_template
-SILVERFISH_SPAWN_EGG items item/silverfish_spawn_egg
-SKELETON_HORSE_SPAWN_EGG items item/skeleton_horse_spawn_egg
-SKELETON_SKULL items item/skeleton_spawn_egg
-SKELETON_SPAWN_EGG items item/skeleton_spawn_egg
-SKULL_BANNER_PATTERN items item/skull_banner_pattern
-SKULL_POTTERY_SHERD items item/skull_pottery_sherd
-SLIME_BALL items item/slime_ball
+SILVERFISH_SPAWN_EGG items item/silverfish_spawn_egg w15/16
+SKELETON_HORSE_SPAWN_EGG items item/skeleton_horse_spawn_egg w15/16
+SKELETON_SKULL items item/skeleton_spawn_egg w14/16
+SKELETON_SPAWN_EGG items item/skeleton_spawn_egg w14/16
+SKULL_BANNER_PATTERN items item/skull_banner_pattern w15/16
+SKULL_POTTERY_SHERD items item/skull_pottery_sherd w15/16
+SLIME_BALL items item/slime_ball w14/16
 SLIME_BLOCK blocks block/slime_block
-SLIME_SPAWN_EGG items item/slime_spawn_egg
-SMALL_AMETHYST_BUD blocks block/small_amethyst_bud
-SMALL_DRIPLEAF blocks block/small_dripleaf_side
+SLIME_SPAWN_EGG items item/slime_spawn_egg w15/16
+SMALL_AMETHYST_BUD blocks block/small_amethyst_bud w13/16
+SMALL_DRIPLEAF blocks block/small_dripleaf_side w8/16
 SMITHING_TABLE blocks block/smithing_table_front
 SMOKER blocks block/smoker_front
 SMOOTH_BASALT blocks block/smooth_basalt
@@ -1350,8 +1351,8 @@ SMOOTH_SANDSTONE_STAIRS blocks block/sandstone_top
 SMOOTH_STONE blocks block/smooth_stone
 SMOOTH_STONE_SLAB blocks block/smooth_stone_slab_side
 SNIFFER_EGG items item/sniffer_egg
-SNIFFER_SPAWN_EGG items item/sniffer_spawn_egg
-SNORT_POTTERY_SHERD items item/snort_pottery_sherd
+SNIFFER_SPAWN_EGG items item/sniffer_spawn_egg w15/16
+SNORT_POTTERY_SHERD items item/snort_pottery_sherd w15/16
 SNOUT_ARMOR_TRIM_SMITHING_TEMPLATE items item/snout_armor_trim_smithing_template
 SNOW blocks block/snow
 SNOW_BLOCK blocks block/snow
@@ -1360,63 +1361,63 @@ SNOW_BRICK_STAIRS blocks block/snow_bricks
 SNOW_BRICK_WALL blocks block/snow_bricks
 SNOW_BRICKS blocks block/snow_bricks
 SNOW_GOLEM_SPAWN_EGG items item/snow_golem_spawn_egg
-SNOWBALL items item/snowball
+SNOWBALL items item/snowball w14/16
 SNOWY_VILLAGE_MAP items item/snowy_village_map
-SOUL_CAMPFIRE items item/soul_campfire
-SOUL_LANTERN items item/soul_lantern
+SOUL_CAMPFIRE items item/soul_campfire w15/16
+SOUL_LANTERN items item/soul_lantern w11/16
 SOUL_SAND blocks block/soul_sand
 SOUL_SOIL blocks block/soul_soil
-SOUL_TORCH blocks block/soul_torch
+SOUL_TORCH blocks block/soul_torch w9/16
 SPAWNER blocks block/spawner
-SPECTRAL_ARROW items item/spectral_arrow
-SPIDER_EYE items item/spider_eye
+SPECTRAL_ARROW items item/spectral_arrow w15/16
+SPIDER_EYE items item/spider_eye w12/16
 SPIDER_SPAWN_EGG items item/spider_spawn_egg
 SPIRE_ARMOR_TRIM_SMITHING_TEMPLATE items item/spire_armor_trim_smithing_template
-SPLASH_POTION items item/splash_potion FF80E0
+SPLASH_POTION items item/splash_potion FF80E0 w13/16
 SPONGE blocks block/sponge
-SPORE_BLOSSOM blocks block/spore_blossom
+SPORE_BLOSSOM blocks block/spore_blossom w15/16
 SPRUCE_BOAT items item/spruce_boat
 SPRUCE_BUTTON blocks block/spruce_planks
 SPRUCE_CHEST_BOAT items item/spruce_chest_boat
-SPRUCE_DOOR items item/spruce_door
+SPRUCE_DOOR items item/spruce_door w13/16
 SPRUCE_FENCE blocks block/spruce_planks
 SPRUCE_FENCE_GATE blocks block/spruce_planks
-SPRUCE_HANGING_SIGN items item/spruce_hanging_sign
+SPRUCE_HANGING_SIGN items item/spruce_hanging_sign w15/16
 SPRUCE_LEAVES blocks block/spruce_leaves 619961
 SPRUCE_LOG blocks block/spruce_log
 SPRUCE_PLANKS blocks block/spruce_planks
 SPRUCE_PRESSURE_PLATE blocks block/spruce_planks
-SPRUCE_SAPLING blocks block/spruce_sapling
+SPRUCE_SAPLING blocks block/spruce_sapling w13/16
 SPRUCE_SHELF blocks block/spruce_shelf
-SPRUCE_SIGN items item/spruce_sign
+SPRUCE_SIGN items item/spruce_sign w15/16
 SPRUCE_SLAB blocks block/spruce_planks
 SPRUCE_STAIRS blocks block/spruce_planks
 SPRUCE_TRAPDOOR blocks block/spruce_trapdoor
 SPRUCE_WOOD blocks block/spruce_log
-SPYGLASS items item/spyglass
-SQUID_SPAWN_EGG items item/squid_spawn_egg
-STICK items item/stick
+SPYGLASS items item/spyglass w15/16
+SQUID_SPAWN_EGG items item/squid_spawn_egg w15/16
+STICK items item/stick w15/16
 STICKY_PISTON blocks block/piston_top_sticky
 STONE blocks block/stone
-STONE_AXE items item/stone_axe
+STONE_AXE items item/stone_axe w14/16
 STONE_BRICK_SLAB blocks block/stone_bricks
 STONE_BRICK_STAIRS blocks block/stone_bricks
 STONE_BRICK_WALL blocks block/stone_bricks
 STONE_BRICKS blocks block/stone_bricks
 STONE_BUTTON blocks block/stone
-STONE_HOE items item/stone_hoe
-STONE_PICKAXE items item/stone_pickaxe
+STONE_HOE items item/stone_hoe w14/16
+STONE_PICKAXE items item/stone_pickaxe w15/16
 STONE_PRESSURE_PLATE blocks block/stone
-STONE_SHOVEL items item/stone_shovel
+STONE_SHOVEL items item/stone_shovel w15/16
 STONE_SLAB blocks block/stone
 STONE_SPEAR items item/stone_spear_in_hand
 STONE_STAIRS blocks block/stone
 STONE_SWORD items item/stone_sword
 STONECUTTER blocks block/stonecutter_side
-STRAW_BED blocks block/straw_bed
-STRAY_SPAWN_EGG items item/stray_spawn_egg
+STRAW_BED blocks block/straw_bed w59/64
+STRAY_SPAWN_EGG items item/stray_spawn_egg w14/16
 STRIDER_SPAWN_EGG items item/strider_spawn_egg
-STRING items item/string
+STRING items item/string w15/16
 STRIPPED_ACACIA_LOG blocks block/stripped_acacia_log
 STRIPPED_ACACIA_WOOD blocks block/stripped_acacia_log
 STRIPPED_BAMBOO_BLOCK blocks block/stripped_bamboo_block
@@ -1443,53 +1444,53 @@ STRIPPED_SPRUCE_WOOD blocks block/stripped_spruce_log
 STRIPPED_WARPED_HYPHAE blocks block/stripped_warped_stem
 STRIPPED_WARPED_STEM blocks block/stripped_warped_stem
 STRUCTURE_BLOCK blocks block/structure_block
-STRUCTURE_VOID items item/structure_void
-SUGAR items item/sugar
-SUGAR_CANE items item/sugar_cane
+STRUCTURE_VOID items item/structure_void w15/16
+SUGAR items item/sugar w14/16
+SUGAR_CANE items item/sugar_cane w15/16
 SULFUR blocks block/sulfur
 SULFUR_BRICK_SLAB blocks block/sulfur_bricks
 SULFUR_BRICK_STAIRS blocks block/sulfur_bricks
 SULFUR_BRICK_WALL blocks block/sulfur_bricks
 SULFUR_BRICKS blocks block/sulfur_bricks
-SULFUR_CUBE_BUCKET items item/sulfur_cube_bucket
-SULFUR_CUBE_SPAWN_EGG items item/sulfur_cube_spawn_egg
+SULFUR_CUBE_BUCKET items item/sulfur_cube_bucket w14/16
+SULFUR_CUBE_SPAWN_EGG items item/sulfur_cube_spawn_egg w14/16
 SULFUR_SLAB blocks block/sulfur
-SULFUR_SPIKE items item/sulfur_spike
+SULFUR_SPIKE items item/sulfur_spike w13/16
 SULFUR_STAIRS blocks block/sulfur
 SULFUR_WALL blocks block/sulfur
-SUNFLOWER blocks block/sunflower_front
+SUNFLOWER blocks block/sunflower_front w12/16
 SUSPICIOUS_GRAVEL blocks block/suspicious_gravel_0
 SUSPICIOUS_SAND blocks block/suspicious_sand_0
-SUSPICIOUS_STEW items item/suspicious_stew
+SUSPICIOUS_STEW items item/suspicious_stew w14/16
 SWAMP_HUT_MAP items item/swamp_hut_map
-SWEET_BERRIES items item/sweet_berries
-TADPOLE_BUCKET items item/tadpole_bucket
-TADPOLE_SPAWN_EGG items item/tadpole_spawn_egg
+SWEET_BERRIES items item/sweet_berries w15/16
+TADPOLE_BUCKET items item/tadpole_bucket w14/16
+TADPOLE_SPAWN_EGG items item/tadpole_spawn_egg w14/16
 TAIGA_VILLAGE_MAP items item/taiga_village_map
-TALL_DRY_GRASS blocks block/tall_dry_grass
-TALL_GRASS blocks block/tall_grass_top 7CBD6B
+TALL_DRY_GRASS blocks block/tall_dry_grass w15/16
+TALL_GRASS blocks block/tall_grass_top 7CBD6B w15/16
 TARGET blocks block/target_side
 TERRACOTTA blocks block/terracotta
 TEST_BLOCK blocks block/test_block_start
 TEST_INSTANCE_BLOCK blocks block/test_instance_block
 TIDE_ARMOR_TRIM_SMITHING_TEMPLATE items item/tide_armor_trim_smithing_template
 TINTED_GLASS blocks block/tinted_glass
-TIPPED_ARROW items item/arrow 80FF80
+TIPPED_ARROW items item/arrow 80FF80 w15/16
 TNT blocks block/tnt_side
-TNT_MINECART items item/tnt_minecart
-TORCH blocks block/torch
+TNT_MINECART items item/tnt_minecart w15/16
+TORCH blocks block/torch w9/16
 TORCHFLOWER blocks block/torchflower
-TORCHFLOWER_SEEDS items item/torchflower_seeds
-TOTEM_OF_UNDYING items item/totem_of_undying
-TRADER_LLAMA_SPAWN_EGG items item/trader_llama_spawn_egg
+TORCHFLOWER_SEEDS items item/torchflower_seeds w15/16
+TOTEM_OF_UNDYING items item/totem_of_undying w15/16
+TRADER_LLAMA_SPAWN_EGG items item/trader_llama_spawn_egg w15/16
 TRAPPED_CHEST items item/oak_chest_boat FF8080
-TRIAL_KEY items item/trial_key
+TRIAL_KEY items item/trial_key w12/16
 TRIAL_SPAWNER blocks block/trial_spawner_side_inactive
-TRIDENT items item/trident
-TRIPWIRE_HOOK blocks block/tripwire_hook
-TROPICAL_FISH items item/tropical_fish
-TROPICAL_FISH_BUCKET items item/tropical_fish_bucket
-TROPICAL_FISH_SPAWN_EGG items item/tropical_fish_spawn_egg
+TRIDENT items item/trident w15/16
+TRIPWIRE_HOOK blocks block/tripwire_hook w11/16
+TROPICAL_FISH items item/tropical_fish w15/16
+TROPICAL_FISH_BUCKET items item/tropical_fish_bucket w14/16
+TROPICAL_FISH_SPAWN_EGG items item/tropical_fish_spawn_egg w15/16
 TUBE_CORAL blocks block/tube_coral
 TUBE_CORAL_BLOCK blocks block/tube_coral_block
 TUBE_CORAL_FAN blocks block/tube_coral_fan
@@ -1501,52 +1502,52 @@ TUFF_BRICKS blocks block/tuff_bricks
 TUFF_SLAB blocks block/tuff
 TUFF_STAIRS blocks block/tuff
 TUFF_WALL blocks block/tuff
-TURTLE_EGG items item/turtle_egg
-TURTLE_HELMET items item/turtle_helmet
-TURTLE_SCUTE items item/turtle_scute
+TURTLE_EGG items item/turtle_egg w14/16
+TURTLE_HELMET items item/turtle_helmet w13/16
+TURTLE_SCUTE items item/turtle_scute w14/16
 TURTLE_SPAWN_EGG items item/turtle_spawn_egg
-TWISTING_VINES blocks block/twisting_vines_plant
+TWISTING_VINES blocks block/twisting_vines_plant w13/16
 VAULT blocks block/vault_front_off
 VERDANT_FROGLIGHT blocks block/verdant_froglight_side
 VEX_ARMOR_TRIM_SMITHING_TEMPLATE items item/vex_armor_trim_smithing_template
 VEX_SPAWN_EGG items item/vex_spawn_egg
-VILLAGER_SPAWN_EGG items item/villager_spawn_egg
-VINDICATOR_SPAWN_EGG items item/vindicator_spawn_egg
+VILLAGER_SPAWN_EGG items item/villager_spawn_egg w14/16
+VINDICATOR_SPAWN_EGG items item/vindicator_spawn_egg w14/16
 VINE blocks block/vine 48B518
-WANDERING_TRADER_SPAWN_EGG items item/wandering_trader_spawn_egg
+WANDERING_TRADER_SPAWN_EGG items item/wandering_trader_spawn_egg w14/16
 WARD_ARMOR_TRIM_SMITHING_TEMPLATE items item/ward_armor_trim_smithing_template
 WARDEN_SPAWN_EGG items item/warden_spawn_egg
 WARM_OCEAN_RUINS_MAP items item/warm_ocean_ruins_map
 WARPED_BUTTON blocks block/warped_planks
-WARPED_DOOR items item/warped_door
+WARPED_DOOR items item/warped_door w13/16
 WARPED_FENCE blocks block/warped_planks
 WARPED_FENCE_GATE blocks block/warped_planks
-WARPED_FUNGUS blocks block/warped_fungus
-WARPED_FUNGUS_ON_A_STICK items item/warped_fungus_on_a_stick
-WARPED_HANGING_SIGN items item/warped_hanging_sign
-WARPED_HYPHAE blocks block/warped_stem
+WARPED_FUNGUS blocks block/warped_fungus w13/16
+WARPED_FUNGUS_ON_A_STICK items item/warped_fungus_on_a_stick w15/16
+WARPED_HANGING_SIGN items item/warped_hanging_sign w15/16
+WARPED_HYPHAE blocks block/warped_stem f5
 WARPED_NYLIUM blocks block/warped_nylium_side
 WARPED_PLANKS blocks block/warped_planks
 WARPED_PRESSURE_PLATE blocks block/warped_planks
-WARPED_ROOTS blocks block/warped_roots
+WARPED_ROOTS blocks block/warped_roots w15/16
 WARPED_SHELF blocks block/warped_shelf
-WARPED_SIGN items item/warped_sign
+WARPED_SIGN items item/warped_sign w15/16
 WARPED_SLAB blocks block/warped_planks
 WARPED_STAIRS blocks block/warped_planks
-WARPED_STEM blocks block/warped_stem
+WARPED_STEM blocks block/warped_stem f5
 WARPED_TRAPDOOR blocks block/warped_trapdoor
 WARPED_WART_BLOCK blocks block/warped_wart_block
-WATER_BUCKET items item/water_bucket
+WATER_BUCKET items item/water_bucket w14/16
 WAXED_CHISELED_COPPER blocks block/chiseled_copper
 WAXED_COPPER_BARS blocks block/copper_bars
 WAXED_COPPER_BLOCK blocks block/copper_block
 WAXED_COPPER_BULB blocks block/copper_bulb
-WAXED_COPPER_CHAIN items item/copper_chain
+WAXED_COPPER_CHAIN items item/copper_chain w9/16
 WAXED_COPPER_CHEST items item/oak_chest_boat FFA070
-WAXED_COPPER_DOOR items item/copper_door
-WAXED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+WAXED_COPPER_DOOR items item/copper_door w13/16
+WAXED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 WAXED_COPPER_GRATE blocks block/copper_grate
-WAXED_COPPER_LANTERN items item/copper_lantern
+WAXED_COPPER_LANTERN items item/copper_lantern w11/16
 WAXED_COPPER_TRAPDOOR blocks block/copper_trapdoor
 WAXED_CUT_COPPER blocks block/cut_copper
 WAXED_CUT_COPPER_SLAB blocks block/cut_copper
@@ -1555,78 +1556,78 @@ WAXED_EXPOSED_CHISELED_COPPER blocks block/exposed_chiseled_copper
 WAXED_EXPOSED_COPPER blocks block/exposed_copper
 WAXED_EXPOSED_COPPER_BARS blocks block/exposed_copper_bars
 WAXED_EXPOSED_COPPER_BULB blocks block/exposed_copper_bulb
-WAXED_EXPOSED_COPPER_CHAIN items item/exposed_copper_chain
+WAXED_EXPOSED_COPPER_CHAIN items item/exposed_copper_chain w9/16
 WAXED_EXPOSED_COPPER_CHEST items item/oak_chest_boat FFA070
-WAXED_EXPOSED_COPPER_DOOR items item/exposed_copper_door
-WAXED_EXPOSED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+WAXED_EXPOSED_COPPER_DOOR items item/exposed_copper_door w13/16
+WAXED_EXPOSED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 WAXED_EXPOSED_COPPER_GRATE blocks block/exposed_copper_grate
-WAXED_EXPOSED_COPPER_LANTERN items item/exposed_copper_lantern
+WAXED_EXPOSED_COPPER_LANTERN items item/exposed_copper_lantern w11/16
 WAXED_EXPOSED_COPPER_TRAPDOOR blocks block/exposed_copper_trapdoor
 WAXED_EXPOSED_CUT_COPPER blocks block/exposed_cut_copper
 WAXED_EXPOSED_CUT_COPPER_SLAB blocks block/exposed_cut_copper
 WAXED_EXPOSED_CUT_COPPER_STAIRS blocks block/exposed_cut_copper
-WAXED_EXPOSED_LIGHTNING_ROD blocks block/exposed_lightning_rod
-WAXED_LIGHTNING_ROD blocks block/lightning_rod
+WAXED_EXPOSED_LIGHTNING_ROD blocks block/exposed_lightning_rod w4/16
+WAXED_LIGHTNING_ROD blocks block/lightning_rod w4/16
 WAXED_OXIDIZED_CHISELED_COPPER blocks block/oxidized_chiseled_copper
 WAXED_OXIDIZED_COPPER blocks block/oxidized_copper
 WAXED_OXIDIZED_COPPER_BARS blocks block/oxidized_copper_bars
 WAXED_OXIDIZED_COPPER_BULB blocks block/oxidized_copper_bulb
-WAXED_OXIDIZED_COPPER_CHAIN items item/oxidized_copper_chain
+WAXED_OXIDIZED_COPPER_CHAIN items item/oxidized_copper_chain w9/16
 WAXED_OXIDIZED_COPPER_CHEST items item/oak_chest_boat 70D0B0
-WAXED_OXIDIZED_COPPER_DOOR items item/oxidized_copper_door
-WAXED_OXIDIZED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+WAXED_OXIDIZED_COPPER_DOOR items item/oxidized_copper_door w13/16
+WAXED_OXIDIZED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 WAXED_OXIDIZED_COPPER_GRATE blocks block/oxidized_copper_grate
-WAXED_OXIDIZED_COPPER_LANTERN items item/oxidized_copper_lantern
+WAXED_OXIDIZED_COPPER_LANTERN items item/oxidized_copper_lantern w11/16
 WAXED_OXIDIZED_COPPER_TRAPDOOR blocks block/oxidized_copper_trapdoor
 WAXED_OXIDIZED_CUT_COPPER blocks block/oxidized_cut_copper
 WAXED_OXIDIZED_CUT_COPPER_SLAB blocks block/oxidized_cut_copper
 WAXED_OXIDIZED_CUT_COPPER_STAIRS blocks block/oxidized_cut_copper
-WAXED_OXIDIZED_LIGHTNING_ROD blocks block/oxidized_lightning_rod
+WAXED_OXIDIZED_LIGHTNING_ROD blocks block/oxidized_lightning_rod w4/16
 WAXED_WEATHERED_CHISELED_COPPER blocks block/weathered_chiseled_copper
 WAXED_WEATHERED_COPPER blocks block/weathered_copper
 WAXED_WEATHERED_COPPER_BARS blocks block/weathered_copper_bars
 WAXED_WEATHERED_COPPER_BULB blocks block/weathered_copper_bulb
-WAXED_WEATHERED_COPPER_CHAIN items item/weathered_copper_chain
+WAXED_WEATHERED_COPPER_CHAIN items item/weathered_copper_chain w9/16
 WAXED_WEATHERED_COPPER_CHEST items item/oak_chest_boat 70D0B0
-WAXED_WEATHERED_COPPER_DOOR items item/weathered_copper_door
-WAXED_WEATHERED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+WAXED_WEATHERED_COPPER_DOOR items item/weathered_copper_door w13/16
+WAXED_WEATHERED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 WAXED_WEATHERED_COPPER_GRATE blocks block/weathered_copper_grate
-WAXED_WEATHERED_COPPER_LANTERN items item/weathered_copper_lantern
+WAXED_WEATHERED_COPPER_LANTERN items item/weathered_copper_lantern w11/16
 WAXED_WEATHERED_COPPER_TRAPDOOR blocks block/weathered_copper_trapdoor
 WAXED_WEATHERED_CUT_COPPER blocks block/weathered_cut_copper
 WAXED_WEATHERED_CUT_COPPER_SLAB blocks block/weathered_cut_copper
 WAXED_WEATHERED_CUT_COPPER_STAIRS blocks block/weathered_cut_copper
-WAXED_WEATHERED_LIGHTNING_ROD blocks block/weathered_lightning_rod
+WAXED_WEATHERED_LIGHTNING_ROD blocks block/weathered_lightning_rod w4/16
 WAYFINDER_ARMOR_TRIM_SMITHING_TEMPLATE items item/wayfinder_armor_trim_smithing_template
 WEATHERED_CHISELED_COPPER blocks block/weathered_chiseled_copper
 WEATHERED_COPPER blocks block/weathered_copper
 WEATHERED_COPPER_BARS blocks block/weathered_copper_bars
 WEATHERED_COPPER_BULB blocks block/weathered_copper_bulb
-WEATHERED_COPPER_CHAIN items item/weathered_copper_chain
+WEATHERED_COPPER_CHAIN items item/weathered_copper_chain w9/16
 WEATHERED_COPPER_CHEST items item/oak_chest_boat 70D0B0
-WEATHERED_COPPER_DOOR items item/weathered_copper_door
-WEATHERED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg
+WEATHERED_COPPER_DOOR items item/weathered_copper_door w13/16
+WEATHERED_COPPER_GOLEM_STATUE items item/copper_golem_spawn_egg w13/16
 WEATHERED_COPPER_GRATE blocks block/weathered_copper_grate
-WEATHERED_COPPER_LANTERN items item/weathered_copper_lantern
+WEATHERED_COPPER_LANTERN items item/weathered_copper_lantern w11/16
 WEATHERED_COPPER_TRAPDOOR blocks block/weathered_copper_trapdoor
 WEATHERED_CUT_COPPER blocks block/weathered_cut_copper
 WEATHERED_CUT_COPPER_SLAB blocks block/weathered_cut_copper
 WEATHERED_CUT_COPPER_STAIRS blocks block/weathered_cut_copper
-WEATHERED_LIGHTNING_ROD blocks block/weathered_lightning_rod
-WEEPING_VINES blocks block/weeping_vines_plant
+WEATHERED_LIGHTNING_ROD blocks block/weathered_lightning_rod w4/16
+WEEPING_VINES blocks block/weeping_vines_plant w15/16
 WET_SPONGE blocks block/wet_sponge
 WHEAT items item/wheat
-WHEAT_SEEDS items item/wheat_seeds
-WHITE_BANNER map_decorations white_banner
+WHEAT_SEEDS items item/wheat_seeds w14/16
+WHITE_BANNER map_decorations white_banner w7/8
 WHITE_BED blocks block/bed_head_north
-WHITE_BUNDLE items item/white_bundle
-WHITE_CANDLE items item/white_candle
+WHITE_BUNDLE items item/white_bundle w14/16
+WHITE_CANDLE items item/white_candle w12/16
 WHITE_CARPET blocks block/white_wool
 WHITE_CONCRETE blocks block/white_concrete
 WHITE_CONCRETE_POWDER blocks block/white_concrete_powder
 WHITE_CONCRETE_SLAB blocks block/white_concrete
 WHITE_CONCRETE_STAIRS blocks block/white_concrete
-WHITE_CUSHION items item/white_cushion
+WHITE_CUSHION items item/white_cushion w15/16
 WHITE_DYE items item/white_dye
 WHITE_GLAZED_TERRACOTTA blocks block/white_glazed_terracotta
 WHITE_HARNESS items item/white_harness
@@ -1634,39 +1635,39 @@ WHITE_SHULKER_BOX blocks block/white_shulker_box
 WHITE_STAINED_GLASS blocks block/white_stained_glass
 WHITE_STAINED_GLASS_PANE blocks block/white_stained_glass
 WHITE_TERRACOTTA blocks block/white_terracotta
-WHITE_TULIP blocks block/white_tulip
+WHITE_TULIP blocks block/white_tulip w11/16
 WHITE_WOOL blocks block/white_wool
 WHITE_WOOL_SLAB blocks block/white_wool
 WHITE_WOOL_STAIRS blocks block/white_wool
 WILD_ARMOR_TRIM_SMITHING_TEMPLATE items item/wild_armor_trim_smithing_template
 WILDFLOWERS items item/wildflowers
-WIND_CHARGE items item/wind_charge
-WITCH_SPAWN_EGG items item/witch_spawn_egg
-WITHER_ROSE blocks block/wither_rose
-WITHER_SKELETON_SKULL items item/wither_skeleton_spawn_egg
-WITHER_SKELETON_SPAWN_EGG items item/wither_skeleton_spawn_egg
-WITHER_SPAWN_EGG items item/wither_spawn_egg
-WOLF_ARMOR items item/wolf_armor
-WOLF_SPAWN_EGG items item/wolf_spawn_egg
-WOODEN_AXE items item/wooden_axe
-WOODEN_HOE items item/wooden_hoe
-WOODEN_PICKAXE items item/wooden_pickaxe
-WOODEN_SHOVEL items item/wooden_shovel
+WIND_CHARGE items item/wind_charge w14/16
+WITCH_SPAWN_EGG items item/witch_spawn_egg w14/16
+WITHER_ROSE blocks block/wither_rose w12/16
+WITHER_SKELETON_SKULL items item/wither_skeleton_spawn_egg w14/16
+WITHER_SKELETON_SPAWN_EGG items item/wither_skeleton_spawn_egg w14/16
+WITHER_SPAWN_EGG items item/wither_spawn_egg w15/16
+WOLF_ARMOR items item/wolf_armor w15/16
+WOLF_SPAWN_EGG items item/wolf_spawn_egg w14/16
+WOODEN_AXE items item/wooden_axe w14/16
+WOODEN_HOE items item/wooden_hoe w14/16
+WOODEN_PICKAXE items item/wooden_pickaxe w15/16
+WOODEN_SHOVEL items item/wooden_shovel w15/16
 WOODEN_SPEAR items item/wooden_spear_in_hand
 WOODEN_SWORD items item/wooden_sword
 WOODLAND_MANSION_MAP items item/woodland_mansion_map
 WRITABLE_BOOK items item/writable_book
 WRITTEN_BOOK items item/written_book
-YELLOW_BANNER map_decorations yellow_banner
+YELLOW_BANNER map_decorations yellow_banner w7/8
 YELLOW_BED blocks block/bed_head_north
-YELLOW_BUNDLE items item/yellow_bundle
-YELLOW_CANDLE items item/yellow_candle
+YELLOW_BUNDLE items item/yellow_bundle w14/16
+YELLOW_CANDLE items item/yellow_candle w12/16
 YELLOW_CARPET blocks block/yellow_wool
 YELLOW_CONCRETE blocks block/yellow_concrete
 YELLOW_CONCRETE_POWDER blocks block/yellow_concrete_powder
 YELLOW_CONCRETE_SLAB blocks block/yellow_concrete
 YELLOW_CONCRETE_STAIRS blocks block/yellow_concrete
-YELLOW_CUSHION items item/yellow_cushion
+YELLOW_CUSHION items item/yellow_cushion w15/16
 YELLOW_DYE items item/yellow_dye
 YELLOW_GLAZED_TERRACOTTA blocks block/yellow_glazed_terracotta
 YELLOW_HARNESS items item/yellow_harness
@@ -1679,9 +1680,9 @@ YELLOW_WOOL blocks block/yellow_wool
 YELLOW_WOOL_SLAB blocks block/yellow_wool
 YELLOW_WOOL_STAIRS blocks block/yellow_wool
 ZOGLIN_SPAWN_EGG items item/zoglin_spawn_egg
-ZOMBIE_HEAD items item/zombie_spawn_egg
-ZOMBIE_HORSE_SPAWN_EGG items item/zombie_horse_spawn_egg
+ZOMBIE_HEAD items item/zombie_spawn_egg w14/16
+ZOMBIE_HORSE_SPAWN_EGG items item/zombie_horse_spawn_egg w15/16
 ZOMBIE_NAUTILUS_SPAWN_EGG items item/zombie_nautilus_spawn_egg
-ZOMBIE_SPAWN_EGG items item/zombie_spawn_egg
-ZOMBIE_VILLAGER_SPAWN_EGG items item/zombie_villager_spawn_egg
-ZOMBIFIED_PIGLIN_SPAWN_EGG items item/zombified_piglin_spawn_egg
+ZOMBIE_SPAWN_EGG items item/zombie_spawn_egg w14/16
+ZOMBIE_VILLAGER_SPAWN_EGG items item/zombie_villager_spawn_egg w14/16
+ZOMBIFIED_PIGLIN_SPAWN_EGG items item/zombified_piglin_spawn_egg w15/16
