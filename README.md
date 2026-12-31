@@ -97,13 +97,22 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - You have **one boost**. Choosing another item moves it there. Boosts are cleared after each round.
 
 ### 📦 Resource Pack
-- Players are offered a small resource pack when they join, sent through the normal Minecraft port, so no extra port is needed. It makes the item rolls bigger and smoother, and it has the mace music if there is any.
-- It's optional: without it the rolls are a bit smaller, and a music disc plays instead of the song.
+- Players are offered a small resource pack when they join, sent through the normal Minecraft port, so no extra port is needed. It makes the item rolls bigger and smoother, and it has the music if there is any.
+- It's optional: without it the rolls are a bit smaller, and music discs play instead of the songs.
 - **Slow computers**: the effects respect the *Particles* video setting. *Decreased* gets a third of them, *Minimal* none.
 
-### 🎵 Mace Music (optional)
-- Put a song you have the rights to at `plugins/McManhuntPlus/mace_music.ogg` (Ogg Vorbis). It becomes part of the resource pack. Without the file a built-in music disc plays.
-- The music credit shown in game is *Chaos Construct* © Azali, used with permission. The song itself is **not** part of this repository. If you use another song, change the credit in `MaceMusic.java`.
+### 🎵 Battle Music (optional)
+- Whoever gets a **mace** or a **netherite sword** starts its song for the whole server. When a player is **hit** with one, everyone hears a random short part instead.
+- There is never more than one song at a time: hits don't interrupt or restart anything, and stay silent until 30 seconds after the last music. A new mace replaces the song of a sword, but not the other way round.
+- Put songs you have the rights to into `plugins/McManhuntPlus/music/` as Ogg Vorbis files. The names say when they play and who gets the credit in the chat, which also says that they are used with permission:
+
+  | File name | Plays |
+  |---|---|
+  | `mace - Artist - Title.ogg` | the full song, when someone gets a mace |
+  | `mace hit 1 - Artist - Title.ogg`, `mace hit 2 - ...` | the short parts (e.g. 15 seconds), when someone is hit with a mace |
+  | `sword - Artist - Title.ogg`, `sword hit 1 - ...` | the same for netherite swords |
+
+- An older `mace_music.ogg` has to be moved there and renamed. The songs become part of the resource pack. Without files, built-in music discs play. The songs are **not** part of this repository.
 
 ### 🍖 Hunger System
 - Players always have **full hunger** (20 food) but **zero saturation**.
@@ -151,7 +160,7 @@ src/main/
 │   ├── Rarity.java                 # Rarity of every item
 │   ├── RevealEffects.java          # Effects when an item is handed out
 │   ├── ItemSounds.java             # Sounds for every kind of item
-│   ├── MaceMusic.java              # Mace music
+│   ├── BattleMusic.java            # Music for maces and netherite swords
 │   ├── menu/                       # Boost, tracking and admin menus, lobby hotbar items
 │   ├── EnchantmentUtil.java        # Random and guaranteed enchantments
 │   ├── CraftingListener.java       # Enchantments on crafted spears and maces

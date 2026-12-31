@@ -63,7 +63,7 @@ public class McManhunt extends JavaPlugin {
     // Scoreboard updater task
     private BukkitTask scoreboardTask;
     private LobbyItems lobbyItems;
-    private MaceMusic maceMusic;
+    private BattleMusic battleMusic;
     private ServerPack serverPack;
     private CombatTracker combatTracker;
     private final BorderController borderController = new BorderController(this);
@@ -126,12 +126,13 @@ public class McManhunt extends JavaPlugin {
         combatTracker = new CombatTracker();
         Bukkit.getPluginManager().registerEvents(combatTracker, this);
 
-        // Music for when someone gets a mace
-        maceMusic = new MaceMusic(this);
-        // The resource pack with that song and the font of the item roll
+        // Music for maces and netherite swords
+        battleMusic = new BattleMusic(this);
+        Bukkit.getPluginManager().registerEvents(battleMusic, this);
+        // The resource pack with the songs and the font of the item roll
         serverPack = new ServerPack(this);
         Bukkit.getPluginManager().registerEvents(serverPack, this);
-        serverPack.enable(maceMusic.load());
+        serverPack.enable(battleMusic.load());
 
         // Build lobby after a short delay so the world is fully loaded
         Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -237,7 +238,7 @@ public class McManhunt extends JavaPlugin {
     public void onDisable() {
         ItemRoll.cancelAll();
         RevealEffects.cleanup();
-        maceMusic.stop();
+        battleMusic.stop();
         serverPack.disable();
         lobbyManager.shutdown();
         // Save persistent scores on shutdown
@@ -302,8 +303,8 @@ public class McManhunt extends JavaPlugin {
         return combatTracker;
     }
 
-    public MaceMusic getMaceMusic() {
-        return maceMusic;
+    public BattleMusic getBattleMusic() {
+        return battleMusic;
     }
 
     public ServerPack getServerPack() {
@@ -451,7 +452,7 @@ public class McManhunt extends JavaPlugin {
         ItemRoll.cancelAll();
         RevealEffects.cleanup();
         combatTracker.clear();
-        maceMusic.stop();
+        battleMusic.stop();
         stopCountdown();
         protectedItems.clear();
         // Reset per-round wins, boosts and elytra limits

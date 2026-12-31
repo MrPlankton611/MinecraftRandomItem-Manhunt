@@ -115,6 +115,8 @@ public class RandomItemCommand implements CommandExecutor {
 
         // 5-second countdown then teleport + start items
         teleportTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            // Changing worlds silences music from the lobby, so it must not count as running any more
+            plugin.getBattleMusic().stop();
             Random rnd = new Random();
             Set<Location> used = new HashSet<>();
             for (Player player : Bukkit.getOnlinePlayers()) {

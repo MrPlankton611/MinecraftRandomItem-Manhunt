@@ -62,6 +62,7 @@ public final class RevealEffects {
 
     public static void play(McManhunt plugin, Player player, Material mat) {
         boolean jackpot = mat == Material.MACE || mat == Material.ELYTRA;
+        if (mat == Material.NETHERITE_SWORD) plugin.getBattleMusic().got(BattleMusic.Theme.SWORD);
         if (plugin.getCombatTracker().isBusy(player) || jackpot && CombatTracker.isHiding(player)) {
             // Nothing that distracts from a fight or shows everyone where someone hides
             player.playSound(player, Sound.ENTITY_ITEM_PICKUP, SoundCategory.UI, 0.6f, 1f);
@@ -69,7 +70,7 @@ public final class RevealEffects {
                 String item = mat == Material.MACE ? "MACE!" : "ELYTRA!";
                 tell(player, mat, item);
                 announce(plugin, player, mat, item);
-                if (mat == Material.MACE) plugin.getMaceMusic().play();
+                if (mat == Material.MACE) plugin.getBattleMusic().got(BattleMusic.Theme.MACE);
             }
             return;
         }
@@ -283,7 +284,7 @@ public final class RevealEffects {
         Show show = new Show(plugin, player, true, JACKPOT_TICKS);
         show.moment(MACE_HIT, () -> {
             announce(plugin, player, Material.MACE, "MACE!");
-            plugin.getMaceMusic().play();
+            plugin.getBattleMusic().got(BattleMusic.Theme.MACE);
         });
         // It is made of what a mace is crafted from: a heavy core on a breeze rod, two crossed ones look round
         List<ItemDisplay> mace = List.of(show.display(Material.HEAVY_CORE), show.display(Material.BREEZE_ROD), show.display(Material.BREEZE_ROD));

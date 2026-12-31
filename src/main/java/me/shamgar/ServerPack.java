@@ -33,17 +33,19 @@ import java.security.MessageDigest;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.function.IntUnaryOperator;
+import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * What players download when they join: the font of the item roll and, if there is one, the song for the mace.
+ * What players download when they join: the font of the item roll and, if there are any, the songs.
  * It is sent through the normal Minecraft port. Everything also works without it, only not as nicely.
  */
 public class ServerPack implements Listener {
@@ -61,16 +63,15 @@ public class ServerPack implements Listener {
         this.plugin = plugin;
     }
 
-    /** Builds the pack and starts offering it. The song may be null. */
-    public void enable(byte[] ogg) {
-        prompt = Component.text(ogg == null ? "§6Makes the item rolls bigger and smoother."
-                : "§6Makes the item rolls bigger and smoother, and plays §e♪ Chaos Construct §6by §eAzali §6when someone gets a mace.");
+    /** Builds the pack and starts offering it. The songs are Ogg Vorbis files by the name of their sound. */
+    public void enable(Map<String, byte[]> songs) {
+        prompt = Component.text("§6Makes the item rolls bigger and smoother" + (songs.isEmpty() ? "." : ", and has the §e♪ music §6for maces and netherite swords."));
         try {
-            byte[] zip = buildPack(ogg, ItemRoll.possibleItems(plugin));
+            byte[] zip = buildPack(songs, ItemRoll.possibleItems(plugin));
             String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-1").digest(zip));
             listen(hash, zip);
             sha1 = hash;
-            plugin.getLogger().info("Resource pack ready (" + zip.length / 1024 + " KB" + (ogg == null ? ")." : ", with the mace music)."));
+            plugin.getLogger().info("Resource pack ready (" + zip.length / 1024 + " KB" + ", " + songs.size() + " songs and parts).");
         } catch (IOException | GeneralSecurityException | ReflectiveOperationException e) {
             plugin.getLogger().warning("Could not set up the resource pack, players will do without it: " + e);
             return;
@@ -147,9 +148,9 @@ public class ServerPack implements Listener {
         return (ipv6 ? "[" + host + "]" : host) + ":" + typed.getPort();
     }
 
-    /** Always the same bytes for the same song and items, so players only download it once. */
-    static byte[] buildPack(byte[] ogg, Collection<Material> items) throws IOException {
-        ByteArrayOutputStream bytes = new ByteArrayOutputStream((ogg == null ? 0 : ogg.length) + 65536);
+    /** Always the same bytes for the same songs and items, so players only download it once. */
+    static byte[] buildPack(Map<String, byte[]> songs, Collection<Material> items) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
             // 104 is the format of 26.4.1; nothing in here depends on it, so later versions are fine too
             addEntry(zip, "pack.mcmeta", """
@@ -167,11 +168,11 @@ public class ServerPack implements Listener {
             for (String part : new String[]{"background", "progress"}) {
                 addEntry(zip, "assets/minecraft/textures/gui/sprites/boss_bar/green_" + part + ".png", png(182, 5, x -> 0));
             }
-            if (ogg != null) {
-                addEntry(zip, "assets/mcmanhunt/sounds.json", """
-                        {"mace_music": {"sounds": [{"name": "mcmanhunt:mace_music", "stream": true}]}}
-                        """.getBytes(StandardCharsets.UTF_8));
-                addEntry(zip, "assets/mcmanhunt/sounds/mace_music.ogg", ogg);
+            addEntry(zip, "assets/mcmanhunt/sounds.json", songs.keySet().stream()
+                    .map(name -> "\"" + name + "\": {\"sounds\": [{\"name\": \"mcmanhunt:" + name + "\", \"stream\": true}]}")
+                    .collect(Collectors.joining(",\n", "{", "}")).getBytes(StandardCharsets.UTF_8));
+            for (Map.Entry<String, byte[]> song : songs.entrySet()) {
+                addEntry(zip, "assets/mcmanhunt/sounds/" + song.getKey() + ".ogg", song.getValue());
             }
         }
         return bytes.toByteArray();
