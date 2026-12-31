@@ -79,6 +79,9 @@ public class McManhunt extends JavaPlugin {
     // Special sentinel UUID meaning "no player may pick this item up"
     public static final UUID NO_PICKUP = new UUID(0L, 0L);
 
+    // Names (lower case) from lucky_players.txt
+    private final Set<String> luckyPlayers = new java.util.HashSet<>();
+
     // Per-player boosted item: player UUID -> Material
     private final Map<UUID, Material> playerBoosts = new ConcurrentHashMap<>();
 
@@ -112,6 +115,7 @@ public class McManhunt extends JavaPlugin {
         // Load persistent scores
         loadPersistentScores();
         loadAllowedItems();
+        loadLuckyPlayers();
         getLogger().info("McManhuntPlus enabled! Loaded " + allowedItems.size() + " allowed items.");
 
         // Setup lobby
@@ -252,6 +256,20 @@ public class McManhunt extends JavaPlugin {
         // Save persistent scores on shutdown
         savePersistentScores();
         getLogger().info("McManhuntPlus disabled.");
+    }
+
+    /** Optional file with one name per line. These players get the rarer one of two rolls. */
+    private void loadLuckyPlayers() {
+        luckyPlayers.clear();
+        java.nio.file.Path file = getDataFolder().toPath().resolve("lucky_players.txt");
+        if (!java.nio.file.Files.exists(file)) return;
+        try {
+            for (String line : java.nio.file.Files.readAllLines(file)) {
+                if (!line.isBlank() && !line.startsWith("#")) luckyPlayers.add(line.strip().toLowerCase(java.util.Locale.ROOT));
+            }
+        } catch (IOException e) {
+            getLogger().warning("Could not read lucky_players.txt: " + e);
+        }
     }
 
     private void loadAllowedItems() {
@@ -523,8 +541,17 @@ public class McManhunt extends JavaPlugin {
         }
     }
 
-    /** Rolls an item for this player: every item is equally likely, the boosted one BOOST_FACTOR times as likely. */
+    /** Rolls an item for this player. Lucky players get the rarer one of two, or their boosted item if it is one of them. */
     public Material rollItem(Player player) {
+        Material first = rollOnce(player);
+        if (first == null || !luckyPlayers.contains(player.getName().toLowerCase(java.util.Locale.ROOT))) return first;
+        Material second = rollOnce(player), boost = getPlayerBoost(player.getUniqueId());
+        if (first == boost || second == boost) return boost;
+        return Rarity.of(second).compareTo(Rarity.of(first)) > 0 ? second : first;
+    }
+
+    /** Every item is equally likely, the boosted one BOOST_FACTOR times as likely. */
+    private Material rollOnce(Player player) {
         // An elytra is only given once per game, so it can't come up again
         boolean noElytra = hasReceivedElytra(player.getUniqueId());
         List<Material> items = noElytra ? allowedItems.stream().filter(m -> m != Material.ELYTRA).toList() : allowedItems;

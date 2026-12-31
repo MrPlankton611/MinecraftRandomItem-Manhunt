@@ -159,6 +159,11 @@ public class SupplyDrops implements Listener {
         return Math.abs(place.getX() - center.getX()) <= reach && Math.abs(place.getZ() - center.getZ()) <= reach;
     }
 
+    /** Places of the drops nobody has opened yet, also of an announced one. Where one has landed, there is a chest. */
+    public List<Location> getPlaces() {
+        return drops.stream().map(drop -> drop.place.clone()).toList();
+    }
+
     private static String coordinates(Drop drop) {
         return drop.place.getBlockX() + ", " + drop.place.getBlockY() + ", " + drop.place.getBlockZ();
     }
