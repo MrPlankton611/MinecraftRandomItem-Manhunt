@@ -28,6 +28,13 @@
             <version>26.4.1.build.94-beta</version>
             <scope>provided</scope>
         </dependency>
+        <!-- Same version as the server; used to send the music over the Minecraft port -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-transport</artifactId>
+            <version>4.2.19.Final</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>
