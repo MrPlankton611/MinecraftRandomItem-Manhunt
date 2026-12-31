@@ -96,9 +96,12 @@ public class ArenaManager {
         });
     }
 
-    /** Deletes a round world's folder. Refuses anything that is not one of our own worlds. */
-    private void delete(Path folder) {
-        if (!folder.getFileName().toString().startsWith(PREFIX)) return;
+    /**
+     * Deletes a round world's folder. Refuses anything that is not one of our own worlds.
+     * One at a time, because deleteLeftovers can find a world that is just being deleted.
+     */
+    private synchronized void delete(Path folder) {
+        if (!folder.getFileName().toString().startsWith(PREFIX) || !Files.exists(folder)) return;
         try (Stream<Path> files = Files.walk(folder)) {
             // Children first. Files Windows still has locked are picked up by the next deleteLeftovers.
             files.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete());

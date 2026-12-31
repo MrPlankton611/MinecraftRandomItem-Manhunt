@@ -10,6 +10,7 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
 import java.util.HashSet;
@@ -20,6 +21,7 @@ public class RandomItemCommand implements CommandExecutor {
 
     private final McManhunt plugin;
     private RandomItemTask task;
+    private BukkitTask teleportTask; // the 5 second countdown before a round
     private boolean running = false;
 
     public RandomItemCommand(McManhunt plugin) {
@@ -39,8 +41,12 @@ public class RandomItemCommand implements CommandExecutor {
         }
     }
 
-    /** Force stop the game (called when all players die). */
+    /** Stops the item drops, or the countdown if the round has not started yet. */
     public void forceStop() {
+        if (teleportTask != null) {
+            teleportTask.cancel();
+            teleportTask = null;
+        }
         if (task != null) {
             task.cancel();
             task = null;
@@ -57,7 +63,7 @@ public class RandomItemCommand implements CommandExecutor {
         }
 
         if (args.length > 0 && args[0].equalsIgnoreCase("stop")) {
-            if (!running) {
+            if (!plugin.getLobbyManager().isGameRunning()) {
                 sender.sendMessage("§cRandom items are not currently running.");
                 return true;
             }
@@ -106,7 +112,7 @@ public class RandomItemCommand implements CommandExecutor {
         }
 
         // 5-second countdown then teleport + start items
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        teleportTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             Random rnd = new Random();
             Set<Location> used = new HashSet<>();
             for (Player player : Bukkit.getOnlinePlayers()) {
@@ -150,18 +156,14 @@ public class RandomItemCommand implements CommandExecutor {
             // Disable PvP for the first 10 seconds so players can't immediately fight on teleport
             plugin.getLobbyManager().protectPvPForSeconds(10);
 
-            // Set the game world border to 1500x1500 centered on spawn
-            WorldBorder border = world.getWorldBorder();
-            border.setCenter(safeSpawn.getX(), safeSpawn.getZ());
-            border.setSize(ArenaManager.BORDER_SIZE);
             String borderMsg = "§eWorld border set to §b1500x1500 §ecentered on spawn.";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(borderMsg));
 
             // The world was locked to daytime when it was created
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text("§e☀ Time locked to daytime."));
 
-            // Start scheduled border shrink in plugin (100 blocks per minute down to 500)
-            plugin.startBorderShrink(world, safeSpawn.getX(), safeSpawn.getZ());
+            // Border starts at 1500x1500, shrinks smoothly to 500x500, then drifts around
+            plugin.getBorderController().start(world, safeSpawn.getX(), safeSpawn.getZ());
 
             // Start the random item task
             task = new RandomItemTask(plugin);

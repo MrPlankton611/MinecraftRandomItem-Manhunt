@@ -2,41 +2,55 @@
 
 A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode. Players are teleported to a brand new random world every round and receive random items on a timer — last player standing wins!
 
+**No maps to download or pregenerate.** The plugin generates its own maps on the fly: a new random one for every round, made in the background while everyone waits in the lobby.
+
 ---
 
 ## ✨ Features
 
 ### 🎲 Random Item Drops
 - Every configurable interval (default: 60 seconds), each surviving player receives a **random item** from a curated list of survival-friendly items.
-- Players get **1 stack in their inventory + 7 stacks dropped** around them.
+- How much you get depends on the item:
+
+  | Item | Amount |
+  |---|---|
+  | Stackable items (blocks, food, materials...) | **3 stacks**: 1 in your inventory + 2 on the ground |
+  | Non-stackable items (swords, tools, armor, elytra...) | **1** |
+  | Potions | **2 splash potions** with the same random effect |
+
+- If your inventory is full, the item lands at your feet.
 - Dropped items are **owner-protected** — other players can never pick up your items.
 - Items are selected using a **weighted random system** that players can influence with boosts.
-- **Gear comes enchanted**: every weapon, tool and armor piece rolls 1–3 random enchantments that fit it, and each dropped copy rolls its own.
+- **Gear comes enchanted**: every weapon, tool and armor piece rolls 1–3 random enchantments that fit it.
 - **Spears always have Lunge III** and maces always have Wind Burst I, on top of the random ones. Crafted spears and maces get them too.
 
-### 🗺️ New World Every Round
-- No world setup needed: the next random world is **created while players wait in the lobby** and **deleted after its round**.
-- Everything inside the starting border is generated in the background, so there is little lag when the round starts.
+### 🗺️ Maps Generated On The Fly
+- The plugin **generates every map itself**. There is no `pregen_worlds` folder, no Chunky and no world setup.
+- How it works:
+  1. When the server starts, the plugin creates a new world with a random seed.
+  2. It generates everything inside the 1500×1500 border in the background, from the spawn outwards. The lobby shows the progress.
+  3. `/randomitem` sends everyone there. If the map is not finished yet the round still starts, but may lag a little.
+  4. After the round, that world is **deleted** and the next one is generated.
+- Worlds left over from a crash are cleaned up at the next start.
 - Nether and End portals are disabled during a round.
 - Players spawn on a **safe surface** (no suffocation, no lava, no water).
 - Each player spawns at a **random offset** within 10 blocks of the spawn point — no two players on the same block.
 
 ### 🏟️ Lobby System
-- A beautiful **circular lobby platform** is auto-built at the overworld spawn with:
-  - Gradient floor (quartz → concrete → cyan terracotta)
-  - Glass border walls
-  - Central beacon with beam
-  - Corner pillars with sea lanterns
-  - Soul lantern ring
-  - Info sign
-- Players are kept in the lobby (Adventure mode) until a game starts.
-- **PvP is disabled** in the lobby.
+- A **floating sky island** is built automatically high above the overworld spawn, with cherry trees, ponds, waterfalls, glowing paths and a beacon plaza.
+- **Live leaderboard** hologram with the top players' wins and losses.
+- **Map status** hologram that shows how much of the next map is generated.
+- **Spinning display** of random items from the drop list above the beacon.
+- **Parkour course** around the island with checkpoints, a timer and best times.
+- Players stay in the lobby (Adventure mode) until a game starts. Falling off puts you back.
+- **No damage, PvP, hunger or mobs** in the lobby.
+- The island is built once and kept after that, so your own changes to it survive restarts.
 
 ### 🌍 World Border
 - Game worlds start with a **1500×1500 border** centered on spawn.
-- Border **shrinks by 100 blocks every minute**, hard-stopping at **500×500**.
-- **10-second warning** with a bright red title and sound before each shrink.
-- Live countdown displayed on the actionbar during the final 10 seconds.
+- After 1 minute (with a **10-second warning**) it **shrinks smoothly** and reaches **500×500** 10 minutes into the round.
+- Then the whole border **starts moving**: it drifts at 2.5 blocks per second toward random spots, so you have to keep up. It never leaves the original 1500×1500 area.
+- The sidebar shows what the border is doing.
 
 ### 💀 Death & Spectating
 - When a player dies, they become a **spectator** in the game world so they can watch the remaining players.
@@ -78,6 +92,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 | `/randomitem` | Start a new random item game (teleports players to a new world, starts item drops) |
 | `/randomitem stop` | Stop the current game and return everyone to the lobby |
 | `/randomitemtimer <seconds>` | Change the interval between random item drops |
+| `/giveitem <MATERIAL>` | Give yourself one real drop of an item from the list (operators, for testing) |
 | `/boostitem <MATERIAL>` | Boost an item's drop probability by 5% (one boost per player) |
 | `/track <player>` | Track a player with compass + boss bar |
 | `/track stop` | Stop tracking |
@@ -90,12 +105,19 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 ```
 src/main/
 ├── java/me/shamgar/
-│   ├── McManhunt.java              # Main plugin class — item loading, scoring, border shrink
+│   ├── McManhunt.java              # Main plugin class — item loading, scoring
 │   ├── ArenaManager.java           # Creates, pre-generates and deletes the world of each round
-│   ├── LobbyManager.java           # Lobby building, event handling (death, PvP, drops, pickups)
+│   ├── BorderController.java       # Shrinks the border smoothly, then moves it around
+│   ├── LobbyManager.java           # Lobby rules and event handling (death, PvP, drops, pickups)
+│   ├── LobbyIsland.java            # Builds the floating island
+│   ├── LobbyExtras.java            # Holograms and spinning item display
+│   ├── LobbyParkour.java           # Parkour course around the island
+│   ├── EnchantmentUtil.java        # Random and guaranteed enchantments
+│   ├── CraftingListener.java       # Enchantments on crafted spears and maces
 │   ├── commands/
 │   │   ├── RandomItemCommand.java       # /randomitem — starts/stops the game
 │   │   ├── RandomItemTimerCommand.java  # /randomitemtimer — adjusts drop interval
+│   │   ├── GiveItemCommand.java         # /giveitem — one real drop of a chosen item
 │   │   ├── BoostItemCommand.java        # /boostitem — per-player item probability boost
 │   │   ├── TrackCommand.java            # /track — player tracking with compass + bossbar
 │   │   ├── DebugCommand.java            # /mhdebug — debug info
@@ -133,8 +155,8 @@ src/main/
 3. **Copy the JAR** from `target/mcmanhuntplus-1.0-SNAPSHOT.jar` to your server's `plugins/` folder.
 
 4. **Start your server** and the plugin will:
-   - Build the lobby automatically
-   - Create and generate the first world in the background
+   - Build the lobby island automatically
+   - Generate the first map in the background (no pregenerated worlds needed)
    - Copy `allowed_items.txt` to the plugin data folder (editable from there)
 
 ### Faster World Generation

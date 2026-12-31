@@ -16,14 +16,12 @@ import org.bukkit.block.Block;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
-import org.bukkit.WorldBorder;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 
 import java.io.*;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -59,11 +57,7 @@ public class McManhunt extends JavaPlugin {
 
     // Scoreboard updater task
     private BukkitTask scoreboardTask;
-    // Border shrink task for active game world
-    private BukkitTask borderShrinkTask;
-    // Countdown task for next border shrink (seconds)
-    private BukkitTask borderCountdownTask;
-    private final AtomicInteger borderNextShrinkSeconds = new AtomicInteger(0);
+    private final BorderController borderController = new BorderController(this);
 
     // Protected item tracking: itemEntityUUID -> ProtectedEntry
     private final Map<UUID, ProtectedEntry> protectedItems = new ConcurrentHashMap<>();
@@ -161,10 +155,8 @@ public class McManhunt extends JavaPlugin {
                 ScoreboardManager mgr = Bukkit.getScoreboardManager();
                 if (mgr == null) return;
                 Scoreboard board = mgr.getNewScoreboard();
-                // Title includes next border shrink countdown if active
-                int next = borderNextShrinkSeconds.get();
-                String title = (next > 0) ? ("§6McManhunt - Next shrink: §e" + next + "s") : "§6McManhunt - Leaderboard";
-                Objective obj = board.registerNewObjective("mh_leader", "dummy", Component.text(title));
+                // Title shows what the border is doing during a round
+                Objective obj = board.registerNewObjective("mh_leader", "dummy", Component.text(borderController.scoreboardTitle()));
                 obj.setDisplaySlot(DisplaySlot.SIDEBAR);
 
                 // Build a combined set of all known player UUIDs (those with wins OR losses)
@@ -214,6 +206,7 @@ public class McManhunt extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        lobbyManager.shutdown();
         // Save persistent scores on shutdown
         savePersistentScores();
         getLogger().info("McManhuntPlus disabled.");
@@ -266,6 +259,10 @@ public class McManhunt extends JavaPlugin {
 
     public ArenaManager getArenaManager() {
         return arenaManager;
+    }
+
+    public BorderController getBorderController() {
+        return borderController;
     }
 
     public LobbyManager getLobbyManager() {
@@ -395,14 +392,12 @@ public class McManhunt extends JavaPlugin {
     public void stopGame() {
         // The delayed stop after a win can arrive after someone already used /randomitem stop
         if (!lobbyManager.isGameRunning()) return;
-        if (randomItemCmd != null && randomItemCmd.isRunning()) {
-            randomItemCmd.forceStop();
-        }
+        randomItemCmd.forceStop();
+        lobbyManager.clearPvPProtection();
         if (playerTrackerTask != null) {
             playerTrackerTask.stopAll();
         }
-        // Stop any ongoing border shrink
-        stopBorderShrink();
+        borderController.stop();
 
         stopCountdown();
         protectedItems.clear();
@@ -415,99 +410,6 @@ public class McManhunt extends JavaPlugin {
         // Delete the finished world and start on the next one
         arenaManager.retire(arena);
     }
-
-    /**
-     * Starts a scheduled border shrink on the provided world: shrink 100 blocks every minute
-     * until the border reaches 500 (hard stop).
-     */
-    public void startBorderShrink(org.bukkit.World world, double centerX, double centerZ) {
-        if (world == null) return;
-        // Cancel existing
-        stopBorderShrink();
-        // Center border (size should already be set by caller)
-        WorldBorder border = world.getWorldBorder();
-        border.setCenter(centerX, centerZ);
-
-        // initialize countdown to the first shrink (60 seconds)
-        borderNextShrinkSeconds.set(60);
-        // start a short-lived countdown task that decrements every second
-        borderCountdownTask = Bukkit.getScheduler().runTaskTimer(this, () -> {
-            int s = borderNextShrinkSeconds.get();
-            if (s <= 0) return;
-            // When there are 10 seconds remaining, show a bright red title warning to all players
-            if (s == 10) {
-                for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
-                    try {
-                        p.showTitle(Title.title(Component.text("§c§l!!! BORDER SHRINK !!!"), Component.text("§c§l10 seconds"), Title.Times.times(ticksToDuration(5), ticksToDuration(40), ticksToDuration(5))));
-                        p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_WITHER_SPAWN, 1.0f, 0.8f);
-                    } catch (Throwable ignored) {}
-                }
-            }
-            // During the final 10 seconds, keep an actionbar countdown updated
-            if (s <= 10) {
-                String action = "§c§lBorder shrinking in: §f" + s + "s";
-                for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) {
-                    try {
-                        p.sendActionBar(Component.text(action));
-                    } catch (Throwable ignored) {}
-                }
-            }
-            borderNextShrinkSeconds.set(s - 1);
-        }, 20L, 20L);
-
-        borderShrinkTask = Bukkit.getScheduler().runTaskTimer(this, () -> {
-            // operate regardless of world load state; world null checked earlier
-             WorldBorder wb = world.getWorldBorder();
-             double size = wb.getSize();
-             if (size <= 500.0) {
-                // Already at or below minimum — cancel
-                try { wb.setSize(500.0); } catch (Throwable ignored) {}
-                if (borderShrinkTask != null) {
-                    borderShrinkTask.cancel();
-                    borderShrinkTask = null;
-                }
-                String _msg = "§aWorld border has reached minimum size: §f500x500§a.";
-                for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(_msg));
-                // stop countdown too
-                if (borderCountdownTask != null) {
-                    borderCountdownTask.cancel();
-                    borderCountdownTask = null;
-                }
-                return;
-            }
-            double newSize = Math.max(500.0, size - 100.0);
-            try { wb.setSize(newSize); } catch (Throwable ignored) {}
-            String _msg2 = "§eWorld border is shrinking! New size: §b" + (int)newSize + "x" + (int)newSize + "§e.";
-            for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(_msg2));
-            // reset countdown for next shrink
-            borderNextShrinkSeconds.set(60);
-            if (newSize <= 500.0) {
-                // final stop
-                if (borderShrinkTask != null) {
-                    borderShrinkTask.cancel();
-                    borderShrinkTask = null;
-                }
-                String _msg3 = "§aWorld border shrink stopped at minimum size: §f500x500§a.";
-                for (org.bukkit.entity.Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(_msg3));
-                if (borderCountdownTask != null) {
-                    borderCountdownTask.cancel();
-                    borderCountdownTask = null;
-                }
-            }
-         }, 20L * 60L, 20L * 60L); // first run after 60s, repeat every 60s
-     }
-
-     public void stopBorderShrink() {
-         if (borderShrinkTask != null) {
-             borderShrinkTask.cancel();
-             borderShrinkTask = null;
-         }
-        if (borderCountdownTask != null) {
-            borderCountdownTask.cancel();
-            borderCountdownTask = null;
-        }
-        borderNextShrinkSeconds.set(0);
-     }
 
     /**
      * Tag an ItemStack with the owner's UUID so when it is dropped it can be protected.
@@ -579,6 +481,16 @@ public class McManhunt extends JavaPlugin {
         if (player == null) return;
         totalLosses.put(player, totalLosses.getOrDefault(player, 0) + 1);
         savePersistentScores();
+    }
+
+    /** Everyone with a recorded win or loss, most wins first. */
+    public List<UUID> getTopPlayers(int limit) {
+        java.util.Set<UUID> known = new java.util.HashSet<>(totalWins.keySet());
+        known.addAll(totalLosses.keySet());
+        return known.stream()
+                .sorted(java.util.Comparator.comparingInt((UUID id) -> getTotalWins(id)).reversed()
+                        .thenComparingInt(this::getTotalLosses))
+                .limit(limit).toList();
     }
 
     public int getTotalWins(UUID player) {
@@ -731,9 +643,5 @@ public class McManhunt extends JavaPlugin {
             }
         }
         getLogger().info("Reset all advancements for all online players.");
-    }
-
-    private static Duration ticksToDuration(long ticks) {
-        return Duration.ofMillis(ticks * 50L);
     }
 }

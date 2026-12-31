@@ -1,15 +1,16 @@
 package me.shamgar;
 
 import org.bukkit.*;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
-import org.bukkit.block.Sign;
-import org.bukkit.block.sign.Side;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Item;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -18,7 +19,10 @@ import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.persistence.PersistentDataContainer;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.projectiles.ProjectileSource;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.entity.Projectile;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
@@ -27,10 +31,17 @@ import java.util.UUID;
 
 public class LobbyManager implements Listener {
 
+    // Raise this when the design of the island changes, so existing servers rebuild it
+    private static final int LOBBY_VERSION = 1;
+    // Furthest the island, its islets and the parkour reach from the center
+    private static final int LOBBY_REACH = 46;
+
     private final McManhunt plugin;
+    private final LobbyExtras extras;
     private boolean gameRunning = false;
     // When true, players cannot damage each other (PvP disabled) temporarily (e.g., grace period)
     private boolean pvpProtected = false;
+    private BukkitTask pvpTask;
     // Persistent lobby protection: players in the lobby should always be prevented from PvP
     private boolean lobbyProtected = false;
     private Location lobbySpawn;
@@ -38,6 +49,8 @@ public class LobbyManager implements Listener {
 
     public LobbyManager(McManhunt plugin) {
         this.plugin = plugin;
+        this.extras = new LobbyExtras(plugin);
+        Bukkit.getPluginManager().registerEvents(extras, plugin);
     }
 
     private static Duration ticksToDuration(long ticks) {
@@ -53,15 +66,13 @@ public class LobbyManager implements Listener {
      * If seconds <= 0, protection is cleared immediately.
      */
     public void protectPvPForSeconds(int seconds) {
-        if (seconds <= 0) {
-            pvpProtected = false;
-            return;
-        }
+        clearPvPProtection();
+        if (seconds <= 0) return;
         pvpProtected = true;
         String msg = "§ePvP disabled for §b" + seconds + "§es.";
         for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(msg));
         // Schedule task to lift protection after seconds
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        pvpTask = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             pvpProtected = false;
             String msg2 = "§aPvP is now enabled.";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(msg2));
@@ -69,6 +80,8 @@ public class LobbyManager implements Listener {
     }
 
     public void clearPvPProtection() {
+        if (pvpTask != null) pvpTask.cancel();
+        pvpTask = null;
         pvpProtected = false;
     }
 
@@ -101,114 +114,46 @@ public class LobbyManager implements Listener {
     }
 
     /**
-     * Builds a cool lobby platform at the world spawn.
+     * Builds the floating island lobby high above the world spawn. It is only built once per
+     * LOBBY_VERSION, so later restarts keep it (and any changes made to it) as it is.
      */
     public void buildLobby() {
         World world = Bukkit.getWorlds().get(0); // default overworld
-        int cx = world.getSpawnLocation().getBlockX();
-        int cz = world.getSpawnLocation().getBlockZ();
-        int spawnY = world.getSpawnLocation().getBlockY();
-        // After a restart the spawn is already on top of the lobby beacon: rebuild it in place
-        // instead of stacking another lobby above it
-        boolean alreadyBuilt = world.getBlockAt(cx, spawnY - 1, cz).getType() == Material.BEACON;
-        int baseY = alreadyBuilt ? spawnY - 1 : world.getHighestBlockYAt(cx, cz) + 5; // elevated platform
+        PersistentDataContainer data = world.getPersistentDataContainer();
+        // Saved, because the world spawn can be changed with /setworldspawn
+        NamespacedKey centerKey = new NamespacedKey(plugin, "lobby_center");
+        NamespacedKey versionKey = new NamespacedKey(plugin, "lobby_version");
+        int[] saved = data.get(centerKey, PersistentDataType.INTEGER_ARRAY);
+        int cx = saved != null ? saved[0] : world.getSpawnLocation().getBlockX();
+        int cz = saved != null ? saved[2] : world.getSpawnLocation().getBlockZ();
+        int version = data.getOrDefault(versionKey, PersistentDataType.INTEGER, 0);
 
-        plugin.getLogger().info("Building lobby at " + cx + ", " + baseY + ", " + cz);
+        // Always early evening, without weather or mobs, so the lights look good
+        world.setGameRule(GameRules.ADVANCE_TIME, false);
+        world.setGameRule(GameRules.ADVANCE_WEATHER, false);
+        world.setGameRule(GameRules.SPAWN_MOBS, false);
+        world.setTime(12300);
+        world.setStorm(false);
+        world.setThundering(false);
 
-        // --- Layer 1: Main circular platform (radius 10) ---
-        for (int dx = -10; dx <= 10; dx++) {
-            for (int dz = -10; dz <= 10; dz++) {
-                double dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist <= 10) {
-                    // Gradient: outer = cyan terracotta, inner = quartz
-                    Material mat;
-                    if (dist > 8) {
-                        mat = Material.CYAN_TERRACOTTA;
-                    } else if (dist > 6) {
-                        mat = Material.LIGHT_BLUE_CONCRETE;
-                    } else if (dist > 4) {
-                        mat = Material.WHITE_CONCRETE;
-                    } else {
-                        mat = Material.QUARTZ_BLOCK;
-                    }
-                    world.getBlockAt(cx + dx, baseY, cz + dz).setType(mat);
-
-                    // Clear 5 blocks above for headroom
-                    for (int y = 1; y <= 5; y++) {
-                        world.getBlockAt(cx + dx, baseY + y, cz + dz).setType(Material.AIR);
-                    }
-                }
-            }
+        int floorY;
+        if (saved == null) {
+            removeOldPlatform(world, cx, world.getSpawnLocation().getBlockY() - 1, cz);
+            floorY = findFloorHeight(world, cx, cz);
+        } else {
+            floorY = saved[1];
+        }
+        if (version != LOBBY_VERSION) {
+            plugin.getLogger().info("Building lobby at " + cx + ", " + floorY + ", " + cz);
+            if (saved != null) clear(world, cx, cz, LOBBY_REACH, floorY - 26, floorY + 20);
+            LobbyIsland.build(world, cx, floorY, cz);
+            data.set(centerKey, PersistentDataType.INTEGER_ARRAY, new int[]{cx, floorY, cz});
+            data.set(versionKey, PersistentDataType.INTEGER, LOBBY_VERSION);
         }
 
-        // --- Layer 2: Glass border wall (2 high) ---
-        for (int dx = -10; dx <= 10; dx++) {
-            for (int dz = -10; dz <= 10; dz++) {
-                double dist = Math.sqrt(dx * dx + dz * dz);
-                if (dist > 9.5 && dist <= 10.5) {
-                    world.getBlockAt(cx + dx, baseY + 1, cz + dz).setType(Material.CYAN_STAINED_GLASS);
-                    world.getBlockAt(cx + dx, baseY + 2, cz + dz).setType(Material.CYAN_STAINED_GLASS);
-                }
-            }
-        }
-
-        // --- Beacon in the center ---
-        for (int dx2 = -1; dx2 <= 1; dx2++) {
-            for (int dz2 = -1; dz2 <= 1; dz2++) {
-                world.getBlockAt(cx + dx2, baseY - 1, cz + dz2).setType(Material.IRON_BLOCK);
-            }
-        }
-        world.getBlockAt(cx, baseY, cz).setType(Material.BEACON);
-        // Clear above beacon so the beam shows
-        for (int y = 1; y <= 60; y++) {
-            Block above = world.getBlockAt(cx, baseY + y, cz);
-            if (above.getType() != Material.AIR) {
-                above.setType(Material.AIR);
-            }
-        }
-
-        // --- Corner pillars with sea lanterns ---
-        int[][] corners = {{-8, -8}, {8, -8}, {-8, 8}, {8, 8}};
-        for (int[] corner : corners) {
-            int px = cx + corner[0];
-            int pz = cz + corner[1];
-            world.getBlockAt(px, baseY + 1, pz).setType(Material.DARK_OAK_FENCE);
-            world.getBlockAt(px, baseY + 2, pz).setType(Material.DARK_OAK_FENCE);
-            world.getBlockAt(px, baseY + 3, pz).setType(Material.SEA_LANTERN);
-        }
-
-        // --- Ring of soul lanterns at radius ~6 ---
-        for (int angle = 0; angle < 360; angle += 45) {
-            double rad = Math.toRadians(angle);
-            int tx = cx + (int) Math.round(6 * Math.cos(rad));
-            int tz = cz + (int) Math.round(6 * Math.sin(rad));
-            world.getBlockAt(tx, baseY + 1, tz).setType(Material.SOUL_LANTERN);
-        }
-
-        // --- Info sign near center ---
-        Block signBlock = world.getBlockAt(cx + 2, baseY + 2, cz);
-        signBlock.setType(Material.OAK_SIGN);
-        if (signBlock.getState() instanceof Sign sign) {
-            sign.getSide(Side.FRONT).setLine(0, "§6§l✦ McManhunt+ ✦");
-            sign.getSide(Side.FRONT).setLine(1, "§bWaiting for");
-            sign.getSide(Side.FRONT).setLine(2, "§bthe game to start");
-            sign.getSide(Side.FRONT).setLine(3, "§7/randomitem");
-            sign.update();
-        }
-
-        // --- Glowstone underglow ---
-        for (int dx3 = -10; dx3 <= 10; dx3++) {
-            for (int dz3 = -10; dz3 <= 10; dz3++) {
-                double dist = Math.sqrt(dx3 * dx3 + dz3 * dz3);
-                if (dist <= 10 && (dx3 + dz3) % 4 == 0) {
-                    world.getBlockAt(cx + dx3, baseY - 1, cz + dz3).setType(Material.GLOWSTONE);
-                }
-            }
-        }
-
-        // Set lobby spawn
-        lobbySpawn = new Location(world, cx + 0.5, baseY + 1, cz + 0.5);
-        world.setSpawnLocation(cx, baseY + 1, cz);
+        // Look towards +X, where the parkour starts
+        lobbySpawn = new Location(world, cx + 0.5, floorY + 1, cz + 0.5, -90f, 0f);
+        world.setSpawnLocation(cx, floorY + 1, cz);
 
         // Fix world border – center it on lobby and make it huge so players don't die
         WorldBorder border = world.getWorldBorder();
@@ -228,7 +173,52 @@ public class LobbyManager implements Listener {
         // Ensure lobby is PvP protected so players can't hit in the lobby
         lobbyProtected = true;
 
-        plugin.getLogger().info("Lobby built successfully!");
+        extras.start(lobbySpawn);
+        plugin.getLogger().info("Lobby is ready.");
+    }
+
+    /** Removes the holograms and other lobby extras when the plugin stops. */
+    public void shutdown() {
+        extras.stop();
+    }
+
+    /** High enough that the underside of the island floats well above the terrain below it. */
+    private int findFloorHeight(World world, int cx, int cz) {
+        int highest = world.getSeaLevel();
+        for (int dx = -LOBBY_REACH; dx <= LOBBY_REACH; dx += 4) {
+            for (int dz = -LOBBY_REACH; dz <= LOBBY_REACH; dz += 4) {
+                highest = Math.max(highest, world.getHighestBlockYAt(cx + dx, cz + dz));
+            }
+        }
+        return Math.min(highest + 45, world.getMaxHeight() - 30);
+    }
+
+    /** Clears the round glass platform that older versions of this plugin built, if there is one. */
+    private void removeOldPlatform(World world, int cx, int baseY, int cz) {
+        if (world.getBlockAt(cx, baseY, cz).getType() == Material.BEACON) {
+            clear(world, cx, cz, 11, baseY - 1, baseY + 5);
+        }
+    }
+
+    private void clear(World world, int cx, int cz, int radius, int fromY, int toY) {
+        for (int x = cx - radius; x <= cx + radius; x++) {
+            for (int z = cz - radius; z <= cz + radius; z++) {
+                for (int y = fromY; y <= toY; y++) {
+                    Block block = world.getBlockAt(x, y, z);
+                    if (!block.getType().isAir()) block.setType(Material.AIR, false);
+                }
+            }
+        }
+    }
+
+    /** Test bots of the FakePlayers plugin, which don't belong on the leaderboard. */
+    private static boolean isFake(Player player) {
+        return player.getScoreboardTags().contains("fakeplayer");
+    }
+
+    private boolean isInLobby(Player player) {
+        return lobbySpawn != null && player.getWorld().equals(lobbySpawn.getWorld())
+                && player.getGameMode() == GameMode.ADVENTURE;
     }
 
     @EventHandler
@@ -252,19 +242,29 @@ public class LobbyManager implements Listener {
 
     @EventHandler
     public void onPlayerMove(PlayerMoveEvent event) {
-        // Prevent leaving the lobby platform
-        if (lobbySpawn != null) {
-            Location to = event.getTo();
-            if (to != null && to.getWorld() == lobbySpawn.getWorld()) {
-                double dist = Math.sqrt(
-                        Math.pow(to.getX() - lobbySpawn.getX(), 2) +
-                        Math.pow(to.getZ() - lobbySpawn.getZ(), 2));
-                if (dist > 9.5 || to.getY() < lobbySpawn.getY() - 1) {
-                    event.setCancelled(true);
-                    event.getPlayer().sendMessage("§cWait for the game to start!");
-                }
-            }
+        if (!isInLobby(event.getPlayer()) || !event.hasChangedPosition()) return;
+        Location to = event.getTo();
+        // The parkour around the island puts fallen players back by itself
+        if (extras.getParkour() != null && extras.getParkour().contains(to)) return;
+        double dist = Math.hypot(to.getX() - lobbySpawn.getX(), to.getZ() - lobbySpawn.getZ());
+        if (dist > LobbyIsland.RADIUS + 2 || to.getY() < lobbySpawn.getY() - 6) {
+            event.getPlayer().setFallDistance(0f);
+            event.setTo(lobbySpawn);
         }
+    }
+
+    /** Nothing hurts in the lobby, except /kill. */
+    @EventHandler
+    public void onLobbyDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player player && isInLobby(player)
+                && event.getCause() != EntityDamageEvent.DamageCause.KILL) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onLobbyHunger(FoodLevelChangeEvent event) {
+        if (event.getEntity() instanceof Player player && isInLobby(player)) event.setCancelled(true);
     }
 
     @EventHandler
@@ -319,8 +319,9 @@ public class LobbyManager implements Listener {
 
         // Allow owner to pick up; cancel for everyone else
         if (p.getUniqueId().equals(owner)) {
-            // Owner picks it up — remove protection for this specific entity
-            plugin.removeProtection(item.getUniqueId());
+            // Remove the protection only when nothing is left: with a nearly full inventory
+            // the owner takes just a part, and the rest stays on the ground
+            if (event.getRemaining() == 0) plugin.removeProtection(item.getUniqueId());
             // allow pickup
         } else {
             event.setCancelled(true);
@@ -418,6 +419,11 @@ public class LobbyManager implements Listener {
             player.setGameMode(GameMode.ADVENTURE);
             player.getInventory().clear();
             player.getEnderChest().clear();
+            // Nothing from the round follows players into the lobby
+            player.clearActivePotionEffects();
+            player.setFireTicks(0);
+            player.setHealth(player.getAttribute(Attribute.MAX_HEALTH).getValue());
+            player.setFoodLevel(20);
             player.showTitle(Title.title(Component.text("§6§lBack to Lobby"), Component.text("§7Game ended"), Title.Times.times(ticksToDuration(10), ticksToDuration(40), ticksToDuration(20))));
         }
     }
@@ -442,7 +448,7 @@ public class LobbyManager implements Listener {
             if (gameRunning) {
                 player.setGameMode(GameMode.SPECTATOR);
                 // Record the loss for this player
-                plugin.addLoss(player.getUniqueId());
+                if (!isFake(player)) plugin.addLoss(player.getUniqueId());
                 player.showTitle(Title.title(Component.text("§c§lYOU DIED"), Component.text("§7You are now spectating"), Title.Times.times(ticksToDuration(10), ticksToDuration(60), ticksToDuration(20))));
                 player.sendMessage(Component.text("§7You died and are now spectating. Wait for the game to end.").toString());
 
@@ -471,7 +477,7 @@ public class LobbyManager implements Listener {
         if (aliveCount == 0) {
             String msg = "§c§l☠ Everyone has died! Game over! ☠";
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(msg));
-            Bukkit.getScheduler().runTaskLater(plugin, plugin::stopGame, 60L);
+            stopThisRoundLater(60L);
         } else if (aliveCount == 1 && Bukkit.getOnlinePlayers().size() > 1) {
             // Last player standing wins!
             String winMsg = "§6§l✦ " + lastAlive.getName() + " wins! ✦";
@@ -483,10 +489,18 @@ public class LobbyManager implements Listener {
                 }
             }
              // Record win
-             plugin.addWin(lastAlive.getUniqueId());
-            Bukkit.getScheduler().runTaskLater(plugin, plugin::stopGame, 100L); // 5 second delay
+             if (!isFake(lastAlive)) plugin.addWin(lastAlive.getUniqueId());
+            stopThisRoundLater(100L); // 5 second delay
          }
      }
+
+    /** Ends the current round after a delay, unless it was stopped (and maybe a new one started) by then. */
+    private void stopThisRoundLater(long ticks) {
+        Location round = gameSpawn;
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (gameSpawn == round) plugin.stopGame();
+        }, ticks);
+    }
 
     /** No Nether or End during a round: they are outside the border, and lead back to the lobby world. */
     @EventHandler

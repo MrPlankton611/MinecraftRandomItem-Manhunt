@@ -1,18 +1,17 @@
 package me.shamgar.commands;
 
 import me.shamgar.McManhunt;
-import me.shamgar.EnchantmentUtil;
+import me.shamgar.tasks.RandomItemTask;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
 
 /**
- * Command to give any item from the allowed items list.
+ * Command to give yourself a real drop of any item from the allowed items list.
  * Usage: /giveitem <material_name>
  * Example: /giveitem MACE
  */
@@ -63,26 +62,8 @@ public class GiveItemCommand implements CommandExecutor {
             return true;
         }
 
-        // Create the item stack with appropriate quantity
-        int quantity = 1;
-        if (mat == Material.ENCHANTED_GOLDEN_APPLE) {
-            quantity = 1;
-        } else if (mat == Material.GOLDEN_APPLE) {
-            quantity = 16;
-        } else if (mat == Material.ELYTRA) {
-            quantity = 1;
-        } else {
-            int maxStack = new ItemStack(mat).getMaxStackSize();
-            quantity = Math.max(1, maxStack);
-        }
-
-        ItemStack item = new ItemStack(mat, quantity);
-
-        // Same random enchantments as a real drop
-        EnchantmentUtil.applyRandomEnchantments(item, plugin.getRandom());
-
-        player.getInventory().addItem(item);
-        player.sendMessage("§a§l✓ §r§7Given §f" + materialName + "§7 (x" + quantity + ")");
+        // Exactly what a real drop gives, message included
+        RandomItemTask.giveDrop(plugin, player, mat);
 
         return true;
     }
