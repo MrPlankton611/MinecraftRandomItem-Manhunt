@@ -20,7 +20,9 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 
 - If your inventory is full, the item lands at your feet.
 - Dropped items are **owner-protected** — other players can never pick up your items.
-- Items are selected using a **weighted random system** that players can influence with boosts.
+- Every item is equally likely, except for the one you boosted.
+- **Rolls are animated**: items scroll across the screen below your crosshair, slow down and stop on yours.
+- **Every kind of item has its own sound**, richer for better items, and the **effects match the rarity** (common, uncommon, rare, epic, legendary). Armor, weapons and tools have their own effects in the color of their material. A **mace** or an **elytra** gets a huge one that the whole server sees, and a mace also starts music for everyone.
 - **Gear comes enchanted**: every weapon, tool and armor piece rolls 1–3 random enchantments that fit it.
 - **Spears always have Lunge III** and maces always have Wind Burst I, on top of the random ones. Crafted spears and maces get them too.
 
@@ -48,14 +50,33 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 
 ### 🌍 World Border
 - Game worlds start with a **1500×1500 border** centered on spawn.
-- After 1 minute (with a **10-second warning**) it **shrinks smoothly** and reaches **500×500** 10 minutes into the round.
-- Then the whole border **starts moving**: it drifts at 2.5 blocks per second toward random spots, so you have to keep up. It never leaves the original 1500×1500 area.
-- The sidebar shows what the border is doing.
+- It shrinks once a minute, always with a **10-second warning** and as a **smooth movement**, never a jump:
+
+  | Minute | 0 | 1 | 2 | 3 | 4 | 5 | 6 |
+  |---|---|---|---|---|---|---|---|
+  | Shrinks to | (1500) | 1000 | 500 | 400 | 300 | 200 | 100 |
+
+- At **100×100** the whole border **starts moving**: it drifts at 2.5 blocks per second toward random spots, so you have to keep up. It never leaves the original 1500×1500 area.
+- The sidebar shows what the border is doing and the current height limit.
+
+### ⛰️ Height Limit
+- With the border, the **maximum height comes down** too. It is measured from the highest natural ground inside the border, so standing on a mountain is always allowed:
+
+  | Border | 1500 | 1000 | 500 | 400 | 300 | 200 | 100 |
+  |---|---|---|---|---|---|---|---|
+  | Blocks above the highest ground | no limit | 60 | 40 | 32 | 24 | 18 | 12 |
+
+- Above it you get a warning, and after 3 seconds **damage that armor doesn't stop**. Blocks can't be placed above it.
+
+### ⚔️ Combat
+- Whoever is **fighting** (until 10 seconds after the last hit), aiming, badly hurt, burning, falling or flying gets items **at once, without animation**. An animation that is already running disappears.
+- During a fight, border warnings are small and there are no big titles.
+- Sneaking or invisible players are not given away by the effects of their items.
 
 ### 💀 Death & Spectating
 - When a player dies, they become a **spectator** in the game world so they can watch the remaining players.
 - Death drops are **protected** — other players cannot pick up a dead player's items.
-- When only **1 player remains**, they win! The game announces the winner and returns everyone to the lobby.
+- When only **1 player remains**, also because the others left, they win! The game announces the winner and returns everyone to the lobby.
 - **Block drops are disabled** during the game to keep focus on random items.
 
 ### 🏆 Persistent Leaderboard
@@ -64,17 +85,21 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - Stats **persist across server restarts**.
 
 ### 🧭 Player Tracker
-- Use `/track <player>` to get a **tracking compass** that points to another player.
+- Everyone starts the round with a **tracking compass**. Right-click it and pick a player's head to track them. `/track <player>` works too.
 - A **boss bar** shows the tracked player's name, distance, and color-coded proximity:
   - 🔴 Red: < 50 blocks
   - 🟡 Yellow: < 150 blocks
   - 🔵 Blue: > 150 blocks
 
 ### ⚡ Item Boosting
-- Players can use `/boostitem <MATERIAL>` to **boost an item's drop probability by 5%**.
-- Each player can only have **one active boost** at a time.
-- Switching boosts removes the previous one automatically.
-- Boosting the same item twice gives an error.
+- Open the boost menu with the item in the lobby hotbar or `/boostitem`. It works like the creative inventory: **category tabs** and a **search**, but only with the items of this game.
+- Your boosted item is **10 times as likely** in your own rolls. It doesn't affect other players.
+- You have **one boost**. Choosing another item moves it there. Boosts are cleared after each round.
+
+### 🎵 Mace Music (optional)
+- Put a song you have the rights to at `plugins/McManhuntPlus/mace_music.ogg` (Ogg Vorbis). Players are offered it as a small resource pack when they join, sent through the normal Minecraft port, so no extra port is needed.
+- Without the file, or for players who decline the pack, a built-in music disc plays.
+- The music credit shown in game is *Chaos Construct* © Azali, used with permission. The song itself is **not** part of this repository. If you use another song, change the credit in `MaceMusic.java`.
 
 ### 🍖 Hunger System
 - Players always have **full hunger** (20 food) but **zero saturation**.
@@ -93,8 +118,9 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 | `/randomitem stop` | Stop the current game and return everyone to the lobby |
 | `/randomitemtimer <seconds>` | Change the interval between random item drops |
 | `/giveitem <MATERIAL>` | Give yourself one real drop of an item from the list (operators, for testing) |
-| `/boostitem <MATERIAL>` | Boost an item's drop probability by 5% (one boost per player) |
-| `/track <player>` | Track a player with compass + boss bar |
+| `/manhunt` | Admin menu: start or stop the round and set the item timer (operators) |
+| `/boostitem` | Open the boost menu (`/boostitem <MATERIAL>` boosts directly) |
+| `/track` | Open the tracking menu (`/track <player>` tracks directly) |
 | `/track stop` | Stop tracking |
 | `/mhdebug` | Show debug info (world, coords, gamemode, world border) |
 
@@ -108,20 +134,29 @@ src/main/
 │   ├── McManhunt.java              # Main plugin class — item loading, scoring
 │   ├── ArenaManager.java           # Creates, pre-generates and deletes the world of each round
 │   ├── BorderController.java       # Shrinks the border smoothly, then moves it around
+│   ├── HeightLimit.java            # Shrinking maximum height
+│   ├── CombatTracker.java          # Knows who is fighting or in trouble
 │   ├── LobbyManager.java           # Lobby rules and event handling (death, PvP, drops, pickups)
 │   ├── LobbyIsland.java            # Builds the floating island
 │   ├── LobbyExtras.java            # Holograms and spinning item display
 │   ├── LobbyParkour.java           # Parkour course around the island
+│   ├── ItemRoll.java               # Scrolling item animation
+│   ├── ItemSprites.java            # Icons for the animation
+│   ├── Rarity.java                 # Rarity of every item
+│   ├── RevealEffects.java          # Effects when an item is handed out
+│   ├── ItemSounds.java             # Sounds for every kind of item
+│   ├── MaceMusic.java              # Mace music and its resource pack
+│   ├── menu/                       # Boost, tracking and admin menus, lobby hotbar items
 │   ├── EnchantmentUtil.java        # Random and guaranteed enchantments
 │   ├── CraftingListener.java       # Enchantments on crafted spears and maces
 │   ├── commands/
 │   │   ├── RandomItemCommand.java       # /randomitem — starts/stops the game
 │   │   ├── RandomItemTimerCommand.java  # /randomitemtimer — adjusts drop interval
 │   │   ├── GiveItemCommand.java         # /giveitem — one real drop of a chosen item
-│   │   ├── BoostItemCommand.java        # /boostitem — per-player item probability boost
-│   │   ├── TrackCommand.java            # /track — player tracking with compass + bossbar
+│   │   ├── BoostItemCommand.java        # /boostitem — opens the boost menu
+│   │   ├── TrackCommand.java            # /track — opens the tracking menu
 │   │   ├── DebugCommand.java            # /mhdebug — debug info
-│   │   └── ManhuntCommand.java          # /manhunt — placeholder
+│   │   └── ManhuntCommand.java          # /manhunt — opens the admin menu
 │   └── tasks/
 │       ├── RandomItemTask.java          # Scheduled task that gives random items to all alive players
 │       └── PlayerTrackerTask.java       # Scheduled task that updates compass + bossbar every second
