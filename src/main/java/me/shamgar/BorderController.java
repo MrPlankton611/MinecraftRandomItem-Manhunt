@@ -214,8 +214,8 @@ public class BorderController {
         Title.Times times = Title.Times.times(Duration.ofMillis(250), Duration.ofSeconds(2), Duration.ofMillis(250));
         for (Player p : Bukkit.getOnlinePlayers()) {
             p.sendMessage(Component.text(title + " " + subtitle));
-            if (plugin.getCombatTracker().isInCombat(p) || ItemRoll.isRolling(p)) {
-                // Small and quiet: nobody should lose a fight to a title across the screen, and an item roll needs that place
+            if (plugin.getCombatTracker().isInCombat(p)) {
+                // Small and quiet: nobody should lose a fight to a title across the screen
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.6f, 0.8f);
                 continue;
             }

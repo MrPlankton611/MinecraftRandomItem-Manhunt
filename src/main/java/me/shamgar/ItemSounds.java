@@ -15,6 +15,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
 
 import static org.bukkit.Sound.*;
@@ -62,7 +63,7 @@ public final class ItemSounds {
 
     // ---- what the plugin calls ----
 
-    /** One item of the strip passes the center. Progress goes from 0 (start) to 1 (stop). */
+    /** One item of the strip passes the center. Progress goes from 0 (start) to 1 (stop). Safe on any thread. */
     public static void tick(Player player, Material passing, float progress) {
         for (Note note : tickScore(Rarity.of(passing), Math.clamp(progress, 0f, 1f))) send(player, note, 1);
     }
@@ -548,7 +549,9 @@ public final class ItemSounds {
 
     // Everyone hears it from themselves: stereo sounds don't get quieter with distance, so the distance is in the volume
     private static void send(Player listener, Note note, double volume) {
-        listener.playSound(listener, note.sound(), CATEGORY, (float) (note.volume() * volume), (float) note.pitch());
+        // With a seed of our own, because the player's random generator may only be used by the main thread
+        listener.playSound(listener, note.sound(), CATEGORY, (float) (note.volume() * volume), (float) note.pitch(),
+                ThreadLocalRandom.current().nextLong());
     }
 
     /** Plays a score. Stops early when the player leaves, dies, changes world or gets into a fight, or when the round ends (like RevealEffects). */
