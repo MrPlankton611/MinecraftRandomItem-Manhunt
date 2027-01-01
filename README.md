@@ -87,7 +87,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - When a player dies, they become a **spectator** in the game world so they can watch the remaining players.
 - Death drops are **protected** — other players cannot pick up a dead player's items.
 - When only **1 player remains**, also because the others left, they win! The game announces the winner and returns everyone to the lobby.
-- **Block drops are disabled** during the game to keep focus on random items.
+- **Block and mob drops are disabled** during the game to keep focus on random items. Mobs still give experience.
 
 ### 🏆 Persistent Leaderboard
 - Wins and losses are tracked in `scores.txt` inside the plugin data folder.

@@ -5,10 +5,13 @@ import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityDropItemEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
@@ -295,6 +298,18 @@ public class LobbyManager implements Listener {
             // Cancel items being dropped by block breaking events
             event.setCancelled(true);
         }
+    }
+
+    /** Mobs leave no items behind when they die, only experience. Players and armor stands still do. */
+    @EventHandler
+    public void onMobDeath(EntityDeathEvent event) {
+        if (gameRunning && event.getEntity() instanceof Mob) event.getDrops().clear();
+    }
+
+    /** Nor while they live: eggs, for example. */
+    @EventHandler
+    public void onMobDropItem(EntityDropItemEvent event) {
+        if (gameRunning && event.getEntity() instanceof Mob) event.setCancelled(true);
     }
 
     @EventHandler
