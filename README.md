@@ -79,8 +79,9 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - When only **two players** are left, everyone is told and the final song plays.
 
 ### 📦 Supply Drops
-- Every **3 minutes** a chest falls from the sky near the middle of the border, with **3 epic or legendary items** in it. The first one to get there can take everything.
-- It is announced **30 seconds** before with its coordinates. A **beam of light** marks the place until someone opens the chest.
+- Every **3 minutes** a chest floats down on a **hot air balloon** near the middle of the border, with **3 epic or legendary items** in it. The first one to get there can take everything.
+- It is announced **30 seconds** before with its coordinates. A **beam of light** and a golden mark on the **locator bar** show the place until someone opens the chest.
+- One hit from an arrow or another projectile **pops the balloon**, and the chest falls to the ground right away. This only works once the place is inside the border.
 - It always lands **inside the border**, also while the border moves: the place is where the border will be by then.
 
 ### 💀 Death & Spectating
@@ -118,7 +119,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 
   | File name | Plays |
   |---|---|
-  | `mace - Artist - Title.ogg` | the full song, when someone gets a mace |
+  | `mace - Artist - Title.ogg` | the song, or just its best part (e.g. 30 seconds), when someone gets a mace |
   | `mace hit 1 - Artist - Title.ogg`, `mace hit 2 - ...` | the short parts (e.g. 15 seconds), when someone is hit with a mace |
   | `sword - Artist - Title.ogg`, `sword hit 1 - ...` | the same for netherite swords |
   | `final - Artist - Title.ogg` | the song for the last two players |
@@ -142,6 +143,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 | `/randomitem stop` | Stop the current game and return everyone to the lobby |
 | `/randomitemtimer <seconds>` | Change the interval between random item drops |
 | `/giveitem <MATERIAL>` | Give yourself one real drop of an item from the list (operators, for testing) |
+| `/clearmusic` | Stop the music and the silence after it (operators, for testing) |
 | `/manhunt` | Admin menu: start or stop the round and set the item timer (operators) |
 | `/boostitem` | Open the boost menu (`/boostitem <MATERIAL>` boosts directly) |
 | `/track` | Open the tracking menu (`/track <player>` tracks directly) |
@@ -161,7 +163,8 @@ src/main/
 │   ├── HeightLimit.java            # Shrinking maximum height
 │   ├── CombatTracker.java          # Knows who is fighting or in trouble
 │   ├── KillStreaks.java            # Kill announcements, and the leader who glows
-│   ├── SupplyDrops.java            # Chests that fall from the sky
+│   ├── SupplyDrops.java            # Chests that come down from the sky
+│   ├── Balloon.java                # The balloon that carries them
 │   ├── LobbyManager.java           # Lobby rules and event handling (death, PvP, drops, pickups)
 │   ├── LobbyIsland.java            # Builds the floating island
 │   ├── LobbyExtras.java            # Holograms and spinning item display

@@ -168,6 +168,11 @@ public class McManhunt extends JavaPlugin {
         getCommand("track").setExecutor(new TrackCommand(this));
         getCommand("boostitem").setExecutor(new me.shamgar.commands.BoostItemCommand(this));
         getCommand("giveitem").setExecutor(new me.shamgar.commands.GiveItemCommand(this));
+        getCommand("clearmusic").setExecutor((sender, command, label, args) -> {
+            battleMusic.stop();
+            sender.sendMessage("§aMusic cleared. The next hit or weapon can start a song right away.");
+            return true;
+        });
 
         // Start the player tracker task (updates compass + bossbar every second)
         playerTrackerTask = new PlayerTrackerTask(this);

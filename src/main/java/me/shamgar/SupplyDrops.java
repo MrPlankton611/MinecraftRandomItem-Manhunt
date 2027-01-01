@@ -1,8 +1,10 @@
 package me.shamgar;
 
 import me.shamgar.tasks.RandomItemTask;
+import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
@@ -11,11 +13,13 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.Tag;
 import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
 import org.bukkit.block.Chest;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -38,13 +42,14 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Chests with strong items that fall from the sky every few minutes, near the middle of the border. A beam of light
- * marks the place from the announcement until someone opens the chest.
+ * Chests with strong items that come down on a balloon every few minutes, near the middle of the border. A beam of
+ * light and the locator bar show the place from the announcement until someone opens the chest. Whoever shoots the
+ * balloon makes the chest fall right away.
  */
 public class SupplyDrops implements Listener {
 
     // Seconds
-    private static final int PERIOD = 180, WARNING = 30, FALL = 3;
+    private static final int PERIOD = 180, WARNING = 30, FALL = 15, LAST_CHECK = 3;
     /** The place is the middle of the border this long after the landing, so a moving one doesn't leave it behind at once. */
     private static final int AHEAD = 8;
 
@@ -57,8 +62,7 @@ public class SupplyDrops implements Listener {
 
     private static final class Drop {
         private Location place; // where the chest stands or will stand, in the middle of the block
-        private final List<Display> beam = new ArrayList<>();
-        private ItemDisplay falling;
+        private final List<Entity> marks = new ArrayList<>(); // the beam and the one on the locator bar
         private boolean landed;
     }
 
@@ -66,6 +70,7 @@ public class SupplyDrops implements Listener {
     private final List<Drop> drops = new ArrayList<>(); // not opened yet
     private final Set<Block> chests = new HashSet<>(); // of this round, also opened ones
     private Drop next; // announced, but not landed
+    private Balloon balloon; // of the latest drop
     private World world;
     private BukkitTask task;
     private int seconds;
@@ -91,6 +96,8 @@ public class SupplyDrops implements Listener {
         drops.clear();
         chests.clear();
         next = null;
+        if (balloon != null) balloon.remove();
+        balloon = null;
         world.removePluginChunkTickets(plugin);
         world = null;
     }
@@ -105,13 +112,15 @@ public class SupplyDrops implements Listener {
         int left = PERIOD - ++seconds % PERIOD; // until the next landing
         if (left == WARNING) announce();
         if (next == null) return;
-        if (left <= FALL && !isInside(next.place)) {
+        if (left <= LAST_CHECK && !isInside(next.place)) {
             // Should not happen, but nobody can get to a chest outside the border
             hide(next);
+            balloon.remove();
             place(next, left);
+            fall(next, left);
             tell("§6The supply drop changed course: §f" + coordinates(next));
         }
-        if (left == FALL) fall(next);
+        if (left == FALL) fall(next, left);
         if (left == PERIOD) land();
     }
 
@@ -146,6 +155,16 @@ public class SupplyDrops implements Listener {
         world.addPluginChunkTicket(drop.place.getBlockX() >> 4, drop.place.getBlockZ() >> 4, plugin);
         beam(drop, Material.WHITE_STAINED_GLASS, 0.2f);
         beam(drop, Material.ORANGE_STAINED_GLASS, 0.5f);
+        // Every living thing can be on the locator bar, like the players
+        drop.marks.add(world.spawn(drop.place, ArmorStand.class, stand -> {
+            stand.setMarker(true);
+            stand.setInvisible(true);
+            stand.setGravity(false);
+            stand.setPersistent(false);
+            stand.getAttribute(Attribute.WAYPOINT_TRANSMIT_RANGE).setBaseValue(60_000);
+            stand.setWaypointStyle(Key.key("bowtie")); // not a dot like the players
+            stand.setWaypointColor(Color.fromRGB(0xFFAA00));
+        }));
     }
 
     private Location onGround(Location at) {
@@ -171,7 +190,7 @@ public class SupplyDrops implements Listener {
     // ---- what you see ----
 
     private void beam(Drop drop, Material glass, float width) {
-        drop.beam.add(world.spawn(drop.place, BlockDisplay.class, d -> {
+        drop.marks.add(world.spawn(drop.place, BlockDisplay.class, d -> {
             d.setBlock(glass.createBlockData());
             d.setTransformation(new Transformation(new Vector3f(-width / 2, 0, -width / 2), new AxisAngle4f(),
                     new Vector3f(width, BEAM_HEIGHT, width), new AxisAngle4f()));
@@ -181,26 +200,17 @@ public class SupplyDrops implements Listener {
         }));
     }
 
-    private void fall(Drop drop) {
-        drop.falling = world.spawn(drop.place.clone().add(0, FALL_HEIGHT, 0), ItemDisplay.class, d -> {
-            d.setItemStack(new ItemStack(Material.CHEST));
-            d.setTransformation(new Transformation(new Vector3f(0, 0.5f, 0), new AxisAngle4f(), new Vector3f(1), new AxisAngle4f()));
-            d.setTeleportDuration(FALL * 20 - 5); // the client moves it smoothly
-            d.setViewRange(10);
-            d.setPersistent(false);
-        });
-        // The client has to know the start first
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (drop.falling != null) drop.falling.teleport(drop.place);
-        }, 3L);
-        world.playSound(drop.place, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 4f, 0.6f);
+    private void fall(Drop drop, int secondsLeft) {
+        balloon = new Balloon(plugin, drop.place, (double) FALL_HEIGHT * secondsLeft / FALL, secondsLeft * 20,
+                () -> isInside(drop.place), // or the chest would be outside until the border gets there
+                player -> tell(player == null ? "§6The balloon of the supply drop burst!" : "§6§l" + player.getName() + " §epopped the balloon of the supply drop!"),
+                this::land);
+        world.playSound(drop.place, Sound.ITEM_FIRECHARGE_USE, 4f, 0.5f);
     }
 
     private static void hide(Drop drop) {
-        drop.beam.forEach(Display::remove);
-        drop.beam.clear();
-        if (drop.falling != null) drop.falling.remove();
-        drop.falling = null;
+        drop.marks.forEach(Entity::remove);
+        drop.marks.clear();
     }
 
     private static void tell(String message) {
@@ -212,8 +222,9 @@ public class SupplyDrops implements Listener {
     private void land() {
         Drop drop = next;
         next = null;
-        if (drop.falling != null) drop.falling.remove();
-        drop.falling = null;
+        boolean crashed = balloon.isPopped();
+        if (crashed) balloon.remove();
+        else balloon.leave();
         drop.place = onGround(drop.place); // someone may have built or dug there
         Block block = drop.place.getBlock();
         block.setType(Material.CHEST);
@@ -223,8 +234,8 @@ public class SupplyDrops implements Listener {
         fill(((Chest) block.getState()).getBlockInventory());
         drop.landed = true;
         chests.add(block);
-        world.playSound(drop.place, Sound.ENTITY_GENERIC_EXPLODE, 3f, 0.8f);
-        world.spawnParticle(Particle.EXPLOSION, drop.place, 4, 0.8, 0.5, 0.8, 0);
+        world.playSound(drop.place, crashed ? Sound.ENTITY_GENERIC_EXPLODE : Sound.ENTITY_GENERIC_BIG_FALL, 3f, 0.8f);
+        if (crashed) world.spawnParticle(Particle.EXPLOSION, drop.place, 4, 0.8, 0.5, 0.8, 0);
         world.spawnParticle(Particle.FIREWORK, drop.place, 40, 0.3, 0.5, 0.3, 0.2);
         tell("§6§lThe supply drop has landed §fat §e" + coordinates(drop) + "§f!");
     }

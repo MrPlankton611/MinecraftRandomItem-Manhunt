@@ -34,6 +34,11 @@ commands:
     usage: /giveitem <MATERIAL>
     permission: mcmanhunt.admin
     permission-message: "§cYou must be an operator to use this command."
+  clearmusic:
+    description: Stop the music and the silence after it (testing only)
+    usage: /clearmusic
+    permission: mcmanhunt.admin
+    permission-message: "§cYou must be an operator to use this command."
 
 permissions:
   mcmanhunt.admin:
