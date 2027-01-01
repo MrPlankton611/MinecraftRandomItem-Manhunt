@@ -20,20 +20,25 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.persistence.PersistentDataType;
 
-/** The hotbar items that open the boost and admin menus. They only exist in the lobby and can't be moved. */
+/** The hotbar items that open the boost, teammate and admin menus. They only exist in the lobby and can't be moved. */
 public class LobbyItems implements Listener {
 
+    private static final int TEAMMATE_SLOT = 0; // only for players who can have one
     private static final int BOOST_SLOT = 4;
     private static final int ADMIN_SLOT = 8;
 
     private final McManhunt plugin;
     private final NamespacedKey key;
+    private final ItemStack teammate;
     private final ItemStack boost;
     private final ItemStack admin;
 
     public LobbyItems(McManhunt plugin) {
         this.plugin = plugin;
         key = new NamespacedKey(plugin, "lobby_item");
+        teammate = tagged("teammate", Menu.icon(Material.COMPASS, Component.text("§b§lYour Teammate §7(click)"),
+                Component.text("§7Let your bot fight, make it"),
+                Component.text("§7peaceful, or turn it off.")));
         boost = tagged("boost", Menu.icon(Material.NETHER_STAR, Component.text("§b§lBoost Menu §7(click)"),
                 Component.text("§7Choose the item you want to get"),
                 Component.text("§7more often in the next round.")));
@@ -48,7 +53,7 @@ public class LobbyItems implements Listener {
         return item;
     }
 
-    /** "boost", "admin", or null for every other item. */
+    /** "teammate", "boost", "admin", or null for every other item. */
     private String nameOf(ItemStack item) {
         return item == null || item.isEmpty() ? null : item.getPersistentDataContainer().get(key, PersistentDataType.STRING);
     }
@@ -61,11 +66,16 @@ public class LobbyItems implements Listener {
         PlayerInventory inventory = player.getInventory();
         if (plugin.getLobbyManager().isInLobby(player)) {
             boolean hasAdmin = "admin".equals(nameOf(inventory.getItem(ADMIN_SLOT)));
-            if (!"boost".equals(nameOf(inventory.getItem(BOOST_SLOT))) || hasAdmin != player.isOp()) give(player);
+            boolean hasTeammate = "teammate".equals(nameOf(inventory.getItem(TEAMMATE_SLOT)));
+            if (!"boost".equals(nameOf(inventory.getItem(BOOST_SLOT))) || hasAdmin != player.isOp() || hasTeammate != mayHaveTeammate(player)) give(player);
         } else if (!player.getWorld().equals(Bukkit.getWorlds().get(0))) {
             // Operators building in the lobby in creative keep theirs, but none may get into a round
             remove(player);
         }
+    }
+
+    private boolean mayHaveTeammate(Player player) {
+        return plugin.getTeams().getMode(player.getUniqueId()) != null;
     }
 
     private void remove(Player player) {
@@ -79,6 +89,7 @@ public class LobbyItems implements Listener {
     /** Puts the lobby items into their slots. Other items in there move to a free slot. */
     public void give(Player player) {
         remove(player);
+        if (mayHaveTeammate(player)) place(player, TEAMMATE_SLOT, teammate);
         place(player, BOOST_SLOT, boost);
         if (player.isOp()) place(player, ADMIN_SLOT, admin);
     }
@@ -103,6 +114,8 @@ public class LobbyItems implements Listener {
         if (player.getOpenInventory().getTopInventory().getHolder(false) instanceof Menu) return;
         if (name.equals("boost")) {
             new BoostMenu(plugin, player).open(player);
+        } else if (name.equals("teammate")) {
+            new TeammateMenu(plugin, player).open(player);
         } else {
             new AdminMenu(plugin).open(player);
         }

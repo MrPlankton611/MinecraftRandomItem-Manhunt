@@ -52,6 +52,7 @@ public class TrackMenu extends Menu {
                     Component.text("§7Your compass points to a player."),
                     Component.text("§7Click to turn that off.")));
         }
+        TeammateMenu.addButtons(plugin, player, inventory, stopSlot + 2);
     }
 
     private static List<Player> opponents(McManhunt plugin, Player player) {
@@ -101,6 +102,9 @@ public class TrackMenu extends Menu {
             track(plugin, player, Bukkit.getPlayer(targets.get(slot)));
         } else if (slot == stopSlot && inventory.getItem(slot) != null) {
             stop(plugin, player);
+        } else if (slot >= stopSlot + 2 && inventory.getItem(slot) != null) {
+            TeammateMenu.choose(plugin, player, slot - stopSlot - 2);
+            return;
         } else {
             return;
         }

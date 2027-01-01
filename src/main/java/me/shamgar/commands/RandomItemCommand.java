@@ -158,6 +158,8 @@ public class RandomItemCommand implements CommandExecutor {
                 player.playSound(player.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.5f, 1.5f);
             }
 
+            plugin.getLobbyManager().countSidesAtStart();
+
             // Disable PvP for the first 10 seconds so players can't immediately fight on teleport
             plugin.getLobbyManager().protectPvPForSeconds(10);
 

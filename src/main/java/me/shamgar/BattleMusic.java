@@ -8,6 +8,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -32,8 +33,9 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * Music for the whole server: the full song when someone gets a mace or a netherite sword or when only two
- * players are left, and a short part of a song when someone hits a player with one of those weapons. There is never more than one song at a time.
+ * Music for the whole server: a song when someone gets a mace or a netherite sword, and a short part of a song when
+ * someone hits a player with one of those weapons. Once only two players or teams are left there is just the final
+ * song, which any hit starts. There is never more than one song at a time.
  * The server owner puts the songs in the music folder of the plugin, named like "mace - Artist - Title.ogg" (the full
  * song) and "mace hit 1 - Artist - Title.ogg" (a part); players get them with the resource pack. Whoever doesn't have
  * them hears a music disc instead.
@@ -104,7 +106,7 @@ public class BattleMusic implements Listener {
                 songs.put(key, ogg);
                 Theme theme = Theme.valueOf(name.group(1).toUpperCase(Locale.ROOT));
                 (name.group(2) == null ? theme.full : theme.parts).add(new Song(sound(Key.key("mcmanhunt", key)), Component.text(
-                        "§6♪ Now playing: §e" + name.group(4) + " §7© " + name.group(3) + " §8(used with permission)"), ticks));
+                        "§6♪ Now playing: §e" + name.group(4) + " §7© " + name.group(3)), ticks));
             }
         } catch (IOException e) {
             plugin.getLogger().warning("Could not read the music folder: " + e);
@@ -121,20 +123,28 @@ public class BattleMusic implements Listener {
         }
     }
 
-    /** Someone got the weapon, or only two players are left: the full song. A running song isn't started again. */
+    /** Someone got the weapon: its song. A running song isn't started again. */
     public void got(Theme theme) {
+        if (plugin.getLobbyManager().isFinal()) return;
         if (playing != null && playingFull && playing.compareTo(theme) >= 0) return;
         start(theme, true);
     }
 
-    /** Someone was hit by a weapon: a part of one of its songs, unless there was music a moment ago. */
+    /** Someone was hit: a part of a song of the weapon or the whole final song, unless there was music a moment ago. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player victim) || !(event.getDamager() instanceof Player attacker) || attacker == victim) return;
+        boolean last = plugin.getLobbyManager().isFinal();
+        Object by = last && event.getDamager() instanceof Projectile projectile ? projectile.getShooter() : event.getDamager();
+        if (!(event.getEntity() instanceof Player victim) || !(by instanceof Player attacker) || attacker == victim) return;
         if (event.getCause() == DamageCause.THORNS) return;
         // Blocked with a shield. What only costs yellow hearts still is a hit.
         if (event.getFinalDamage() - event.getDamage(DamageModifier.ABSORPTION) <= 0) return;
+        if (last && playing != null && playing != Theme.FINAL) stop(); // what was left of an earlier song
         if (!plugin.getLobbyManager().isGameRunning() || playing != null || Bukkit.getCurrentTick() < quietUntil) return;
+        if (last) {
+            start(Theme.FINAL, true);
+            return;
+        }
         Material weapon = attacker.getInventory().getItemInMainHand().getType();
         if (weapon == Material.MACE) start(Theme.MACE, false);
         else if (weapon == Material.NETHERITE_SWORD) start(Theme.SWORD, false);
@@ -157,7 +167,8 @@ public class BattleMusic implements Listener {
         int ticks = song != null ? song.ticks : full ? DISC : DISC_PART;
         end = Bukkit.getScheduler().runTaskLater(plugin, () -> {
             stop(); // the discs
-            quietUntil = Bukkit.getCurrentTick() + PAUSE;
+            // What was left of an earlier song doesn't delay the final one
+            if (theme == Theme.FINAL || !plugin.getLobbyManager().isFinal()) quietUntil = Bukkit.getCurrentTick() + PAUSE;
         }, ticks);
     }
 
@@ -170,6 +181,11 @@ public class BattleMusic implements Listener {
     /** Ends the music if it is this one. */
     public void stop(Theme theme) {
         if (playing == theme) stop();
+    }
+
+    /** Only two players or teams are left: the next hit starts the final song, however long the last music is ago. */
+    public void expectFinal() {
+        quietUntil = 0;
     }
 
     /** Ends the music. The next hit may start it again. */

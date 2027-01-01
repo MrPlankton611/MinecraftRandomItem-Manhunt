@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -51,7 +52,8 @@ public class LobbyManager implements Listener {
     private Location lobbySpawn;
     private Location gameSpawn; // where the current game is taking place
     private Location decidedRound; // gameSpawn of the last round that has a result
-    private Location finalRound; // the round whose last two players were announced
+    private Location finalRound; // the round in which only two players or teams are left
+    private int sidesAtStart;
 
     public LobbyManager(McManhunt plugin) {
         this.plugin = plugin;
@@ -246,7 +248,7 @@ public class LobbyManager implements Listener {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, 1.5f);
         }
         // Someone who had lost the connection is back: not only two any more
-        if (inGame && finalRound == gameSpawn && event.getPlayer().getGameMode() == GameMode.SURVIVAL) {
+        if (inGame && finalRound == gameSpawn && livingSides().size() > 2) {
             finalRound = null;
             plugin.getBattleMusic().stop(BattleMusic.Theme.FINAL);
         }
@@ -329,7 +331,15 @@ public class LobbyManager implements Listener {
         }
     }
 
-    @EventHandler
+    /** Only once it is certain that the item is picked up: other plugins may still have cancelled it. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPickedUp(EntityPickupItemEvent event) {
+        // Only when nothing is left: with a nearly full inventory
+        // the owner takes just a part, and the rest stays on the ground
+        if (event.getEntity() instanceof Player && event.getRemaining() == 0) plugin.removeProtection(event.getItem().getUniqueId());
+    }
+
+    @EventHandler(ignoreCancelled = true)
     public void onEntityPickupItem(EntityPickupItemEvent event) {
         // Only care about players picking up
         if (!(event.getEntity() instanceof Player)) return;
@@ -346,19 +356,18 @@ public class LobbyManager implements Listener {
             return;
         }
 
-        // Allow owner to pick up; cancel for everyone else
-        if (p.getUniqueId().equals(owner)) {
-            // Remove the protection only when nothing is left: with a nearly full inventory
-            // the owner takes just a part, and the rest stays on the ground
-            if (event.getRemaining() == 0) plugin.removeProtection(item.getUniqueId());
-            // allow pickup
-        } else {
-            event.setCancelled(true);
-        }
+        // Allow owner and teammate to pick up; cancel for everyone else
+        if (!p.getUniqueId().equals(owner) && !plugin.getTeams().areTeammates(p.getUniqueId(), owner)) event.setCancelled(true);
     }
 
     @EventHandler
     public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        // Also explosions and everything else a teammate has caused
+        if (event.getDamageSource().getCausingEntity() instanceof Player by && plugin.getTeams().areTeammates(by.getUniqueId(), event.getEntity().getUniqueId())) {
+            event.setCancelled(true);
+            return;
+        }
+
         // Determine attacker and victim players first
         org.bukkit.entity.Entity damager = event.getDamager();
         org.bukkit.entity.Entity victim = event.getEntity();
@@ -476,7 +485,11 @@ public class LobbyManager implements Listener {
         }
 
         // The winner of a decided round can't lose it anymore
-        if (!isFake(player) && !isDecided()) plugin.addLoss(player.getUniqueId());
+        // and as long as one of a team is alive, the team hasn't lost
+        if (!isDecided() && aliveTeammate(player) == null) {
+            Player human = humanOf(player);
+            if (human != null) plugin.addLoss(human.getUniqueId());
+        }
 
         // Switch to spectator after a short delay (after respawn screen)
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -486,30 +499,21 @@ public class LobbyManager implements Listener {
                 player.sendMessage("§7You died and are now spectating. Wait for the game to end.");
 
                 // Check if game should end (1 or 0 players left)
-                checkGameOver(false);
+                checkGameOver();
             }
         }, 2L);
     }
 
     /**
-     * Checks how many survival players remain.
-     * If 0 — everyone died. If 1 — that player wins, unless they started the round alone (someoneLeft = false).
+     * Checks who remains. A player and their bot teammate are one side, everyone else is a side of their own.
+     * If 0 — everyone died. If 1 side — it wins, unless it was the only one from the start.
      */
-    private void checkGameOver(boolean someoneLeft) {
+    private void checkGameOver() {
         if (!gameRunning || isDecided()) return;
 
-        Player lastAlive = null, other = null;
-        int aliveCount = 0;
-        for (Player p : Bukkit.getOnlinePlayers()) {
-            // Two can die at the same moment: the second one is not a spectator yet, but dead
-            if (p.getGameMode() == GameMode.SURVIVAL && !p.isDead()) {
-                other = lastAlive;
-                lastAlive = p;
-                aliveCount++;
-            }
-        }
-
-        boolean won = aliveCount == 1 && (someoneLeft || Bukkit.getOnlinePlayers().size() > 1);
+        java.util.List<Player> sides = livingSides();
+        int aliveCount = sides.size();
+        boolean won = aliveCount == 1 && sidesAtStart > 1;
         if (aliveCount == 0 || won) {
             // The round is decided: no more items, whose animation would cover the winner's title
             decidedRound = gameSpawn;
@@ -521,13 +525,12 @@ public class LobbyManager implements Listener {
             ItemRoll.cancelAll();
             RevealEffects.cleanup();
         }
-        // Only checked when someone died or left, so there were at least three
         if (aliveCount == 2 && finalRound != gameSpawn) {
             finalRound = gameSpawn;
-            plugin.getBattleMusic().got(BattleMusic.Theme.FINAL);
+            plugin.getBattleMusic().expectFinal();
             // A bit later, so it doesn't cover the title of who just died or got the kill
             Location round = gameSpawn;
-            String names = "§f" + other.getName() + " §7vs §f" + lastAlive.getName();
+            String names = "§f" + sideName(sides.get(0)) + " §7vs §f" + sideName(sides.get(1));
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 if (gameRunning && gameSpawn == round && finalRound == round && !isDecided()) {
                     plugin.announce("§c§lFINAL TWO", names, Sound.ITEM_GOAT_HORN_SOUND_0, 1f);
@@ -540,19 +543,65 @@ public class LobbyManager implements Listener {
             stopThisRoundLater(60L);
         } else if (won) {
             // Last player standing wins!
-            String winMsg = "§6§l✦ " + lastAlive.getName() + " wins! ✦";
+            Player lastAlive = sides.get(0), teammate = aliveTeammate(lastAlive), human = humanOf(lastAlive);
+            String winMsg = "§6§l✦ " + sideName(lastAlive) + (teammate == null ? " wins! ✦" : " win! ✦");
             for (Player p : Bukkit.getOnlinePlayers()) p.sendMessage(Component.text(winMsg));
-            lastAlive.showTitle(Title.title(Component.text("§6§l✦ YOU WIN! ✦"), Component.text("§aLast player standing!"), Title.Times.times(ticksToDuration(10), ticksToDuration(80), ticksToDuration(20))));
+            // Also for a player who is out, but whose bot made it
+            (human == null ? lastAlive : human).showTitle(Title.title(Component.text("§6§l✦ YOU WIN! ✦"), Component.text(teammate == null && human == lastAlive ? "§aLast player standing!" : "§aLast team standing!"), Title.Times.times(ticksToDuration(10), ticksToDuration(80), ticksToDuration(20))));
             for (Player p : Bukkit.getOnlinePlayers()) {
-                if (p != lastAlive) {
-                    p.showTitle(Title.title(Component.text("§c§lGAME OVER"), Component.text("§f" + lastAlive.getName() + " §7wins!"), Title.Times.times(ticksToDuration(10), ticksToDuration(80), ticksToDuration(20))));
+                if (p != lastAlive && p != teammate && p != human) {
+                    p.showTitle(Title.title(Component.text("§c§lGAME OVER"), Component.text("§f" + sideName(lastAlive) + (teammate == null ? " §7wins!" : " §7win!")), Title.Times.times(ticksToDuration(10), ticksToDuration(80), ticksToDuration(20))));
                 }
             }
              // Record win
-             if (!isFake(lastAlive)) plugin.addWin(lastAlive.getUniqueId());
+             if (human != null) plugin.addWin(human.getUniqueId());
             stopThisRoundLater(100L); // 5 second delay
          }
      }
+
+    /** One player of every side that is still in the round, the human if they are alive. */
+    private java.util.List<Player> livingSides() {
+        java.util.List<Player> sides = new java.util.ArrayList<>();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!isAlive(p)) continue;
+            Player teammate = plugin.getTeams().getTeammate(p);
+            int known = teammate == null ? -1 : sides.indexOf(teammate);
+            if (known < 0) sides.add(p);
+            else if (!isFake(p)) sides.set(known, p);
+        }
+        return sides;
+    }
+
+    /** Called when everyone is in the arena. */
+    public void countSidesAtStart() {
+        sidesAtStart = livingSides().size();
+        if (sidesAtStart == 2) finalRound = gameSpawn; // only two from the start, nothing to announce
+    }
+
+    // Two can die at the same moment: the second one is not a spectator yet, but dead
+    private static boolean isAlive(Player player) {
+        return player.getGameMode() == GameMode.SURVIVAL && !player.isDead();
+    }
+
+    private Player aliveTeammate(Player player) {
+        Player teammate = plugin.getTeams().getTeammate(player);
+        return teammate != null && isAlive(teammate) ? teammate : null;
+    }
+
+    /** Who a win or a loss counts for: the player, or the one whose bot this is. Null for other bots. */
+    private Player humanOf(Player player) {
+        return isFake(player) ? plugin.getTeams().getTeammate(player) : player;
+    }
+
+    private String sideName(Player player) {
+        Player teammate = aliveTeammate(player);
+        return teammate == null ? player.getName() : player.getName() + " + " + teammate.getName();
+    }
+
+    /** True while only two players or teams are left. */
+    public boolean isFinal() {
+        return gameRunning && gameSpawn != null && finalRound == gameSpawn && !isDecided();
+    }
 
     /** True in the few seconds between the end of the fight and the way back to the lobby. */
     public boolean isDecided() {
@@ -565,7 +614,7 @@ public class LobbyManager implements Listener {
         Player player = event.getPlayer();
         boolean playing = gameRunning && gameSpawn != null && player.getGameMode() == GameMode.SURVIVAL
                 && player.getWorld().equals(gameSpawn.getWorld());
-        if (playing) Bukkit.getScheduler().runTask(plugin, () -> checkGameOver(true));
+        if (playing) Bukkit.getScheduler().runTask(plugin, this::checkGameOver);
     }
 
     /** Ends the current round after a delay, unless it was stopped (and maybe a new one started) by then. */

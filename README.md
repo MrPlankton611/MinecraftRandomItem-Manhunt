@@ -76,7 +76,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 ### 🔥 Kill Streaks
 - Kills are announced to everyone from the second one on: **Double Kill**, **Triple Kill**, **Rampage** (4) and **Unstoppable** (5 or more). They count for the whole round.
 - The player with the most kills (at least 2) **glows** and can be seen through walls, until they die or someone overtakes them.
-- When only **two players** are left, everyone is told and the final song plays.
+- When only **two players** (or teams) are left, everyone is told, and the next hit starts the final song.
 
 ### 📦 Supply Drops
 - Every **3 minutes** a chest floats down on a **hot air balloon** near the middle of the border, with **3 epic or legendary items** in it. The first one to get there can take everything.
@@ -86,6 +86,7 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 
 ### 💀 Death & Spectating
 - When a player dies, they become a **spectator** in the game world so they can watch the remaining players.
+- A **player and their bot teammate** are one team: they can't hurt each other, may pick up each other's items and win together. The bots come from a separate plugin, which registers them with `Teams`. The player chooses with the compass whether the bot fights, is peaceful or is off.
 - Death drops are **protected** — other players cannot pick up a dead player's items.
 - When only **1 player remains**, also because the others left, they win! The game announces the winner and returns everyone to the lobby.
 - **Block and mob drops are disabled** during the game to keep focus on random items. Mobs still give experience.
@@ -113,9 +114,10 @@ A Paper plugin for Minecraft 26.4+ that runs a **Random Item Manhunt** game mode
 - **Slow computers**: the effects respect the *Particles* video setting. *Decreased* gets a third of them, *Minimal* none.
 
 ### 🎵 Battle Music (optional)
-- Whoever gets a **mace** or a **netherite sword** starts its song for the whole server, and so does a round with only **two players** left. When a player is **hit** with one, everyone hears a random short part instead.
-- There is never more than one song at a time: hits don't interrupt or restart anything, and stay silent until 30 seconds after the last music. A new mace replaces the song of a sword and the final song replaces both, but not the other way round.
-- Put songs you have the rights to into `plugins/McManhuntPlus/music/` as Ogg Vorbis files. The names say when they play and who gets the credit in the chat, which also says that they are used with permission:
+- Whoever gets a **mace** or a **netherite sword** starts its song for the whole server. When a player is **hit** with one, everyone hears a random short part instead.
+- With only **two players** or teams left, just the final song plays: any hit starts it, it plays to the end, and after 30 seconds of silence the next hit starts it again.
+- There is never more than one song at a time: hits don't interrupt or restart anything, and stay silent until 30 seconds after the last music. A new mace replaces the song of a sword, but not the other way round.
+- Put songs you have the rights to into `plugins/McManhuntPlus/music/` as Ogg Vorbis files. The names say when they play and who gets the credit in the chat. With several songs for the same occasion one is picked at random:
 
   | File name | Plays |
   |---|---|
@@ -162,6 +164,7 @@ src/main/
 │   ├── BorderController.java       # Shrinks the border smoothly, then moves it around
 │   ├── HeightLimit.java            # Shrinking maximum height
 │   ├── CombatTracker.java          # Knows who is fighting or in trouble
+│   ├── Teams.java                  # Players with a bot teammate
 │   ├── KillStreaks.java            # Kill announcements, and the leader who glows
 │   ├── SupplyDrops.java            # Chests that come down from the sky
 │   ├── Balloon.java                # The balloon that carries them

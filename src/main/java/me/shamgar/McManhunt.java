@@ -72,6 +72,7 @@ public class McManhunt extends JavaPlugin {
     private final BorderController borderController = new BorderController(this);
     private final SupplyDrops supplyDrops = new SupplyDrops(this);
     private final KillStreaks killStreaks = new KillStreaks(this);
+    private Teams teams;
 
     // Protected item tracking: itemEntityUUID -> ProtectedEntry
     private final Map<UUID, ProtectedEntry> protectedItems = new ConcurrentHashMap<>();
@@ -116,6 +117,7 @@ public class McManhunt extends JavaPlugin {
         loadPersistentScores();
         loadAllowedItems();
         loadLuckyPlayers();
+        teams = new Teams(this);
         getLogger().info("McManhuntPlus enabled! Loaded " + allowedItems.size() + " allowed items.");
 
         // Setup lobby
@@ -344,6 +346,10 @@ public class McManhunt extends JavaPlugin {
 
     public BorderController getBorderController() {
         return borderController;
+    }
+
+    public Teams getTeams() {
+        return teams;
     }
 
     public SupplyDrops getSupplyDrops() {
